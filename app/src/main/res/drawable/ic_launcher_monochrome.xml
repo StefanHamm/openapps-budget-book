@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome 3-segment budget ring for Material You themed icons -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M60.80,33.08 A22.00,22.00 0 0,1 61.52,74.67"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49.43,75.52 A22.00,22.00 0 0,1 32.05,55.53"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.58,43.67 A22.00,22.00 0 0,1 48.68,32.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4" />
+
+    <!-- Crisp optically centered geometric Euro symbol -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M61.77,60.19 A8.60,8.60 0 1,1 61.77,47.81"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.45,51.94 L57.35,51.94"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.45,56.06 L55.97,56.06"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+</vector>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle recessed inner disc for depth -->
+    <path
+        android:fillColor="#94091E16"
+        android:pathData="M54,38.2 A15.8,15.8 0 1,0 54,69.8 A15.8,15.8 0 1,0 54,38.2 Z" />
+
+    <!-- Expressive 3-segment concentric budget ring (r=22, equal 32° center gaps) -->
+    <!-- Mint primary segment -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M60.80,33.08 A22.00,22.00 0 0,1 61.52,74.67"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="61.52"
+                android:endY="74.67"
+                android:startX="60.80"
+                android:startY="33.08"
+                android:type="linear">
+                <item
+                    android:color="#FF86F4C8"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF34D399"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm amber secondary segment -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49.43,75.52 A22.00,22.00 0 0,1 32.05,55.53"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="49.43"
+                android:endY="75.52"
+                android:startX="32.05"
+                android:startY="55.53"
+                android:type="linear">
+                <item
+                    android:color="#FFFDE047"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF59E0B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft sky tertiary segment -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.58,43.67 A22.00,22.00 0 0,1 48.68,32.65"
+        android:strokeLineCap="round"
+        android:strokeWidth="7.4">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="48.68"
+                android:endY="32.65"
+                android:startX="34.58"
+                android:startY="43.67"
+                android:type="linear">
+                <item
+                    android:color="#FF60A5FA"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF93C5FD"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp optically centered geometric Euro symbol -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M61.77,60.19 A8.60,8.60 0 1,1 61.77,47.81"
+        android:strokeColor="#FFF8FBF9"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.45,51.94 L57.35,51.94"
+        android:strokeColor="#FFF8FBF9"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.45,56.06 L55.97,56.06"
+        android:strokeColor="#FFF8FBF9"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+</vector>
