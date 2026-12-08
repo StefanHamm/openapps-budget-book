@@ -34,6 +34,12 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 private val IncomeAccent = Color(0xFF5FA585)
 private val ExpenseAccent = Color(0xFFF5BC2C)
@@ -231,14 +237,14 @@ fun ChartsScreen(viewModel: MainViewModel) {
         }.takeIf { it > 0L }
     }
 
-    val dateShortFmt = remember { DateTimeFormatter.ofPattern("d. MMM", Locale.GERMANY) }
+    val dateShortFmt = remember(java.util.Locale.getDefault().language) { java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MMM d" else if (java.util.Locale.getDefault().language == "fr") "d MMM" else "d. MMM", java.util.Locale.getDefault()) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Tabellen",
+                        text = s(S.ChartsTitle),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -272,7 +278,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     )
                                 }
                                 Text(
-                                    text = activeAccount?.title ?: "Gesamt",
+                                    text = activeAccount?.title ?: s(S.Total),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -281,7 +287,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 )
                                 Icon(
                                     Icons.Rounded.KeyboardArrowDown,
-                                    contentDescription = "Konto wählen",
+                                    contentDescription = s(S.ChooseAccount),
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -300,7 +306,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 text = {
                                     Column {
                                         Text(
-                                            text = "Gesamt",
+                                            text = s(S.Total),
                                             fontWeight = FontWeight.Bold,
                                             color = if (isGesamtSelected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.onSurface
@@ -328,7 +334,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     if (isGesamtSelected) {
                                         Icon(
                                             Icons.Rounded.Check,
-                                            contentDescription = "Ausgewählt",
+                                            contentDescription = s(S.Selected),
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -359,7 +365,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                     Spacer(Modifier.width(6.dp))
                                                     Icon(
                                                         Icons.Rounded.Savings,
-                                                        contentDescription = "Topf",
+                                                        contentDescription = s(S.Pot),
                                                         modifier = Modifier.size(14.dp),
                                                         tint = MaterialTheme.colorScheme.primary
                                                     )
@@ -367,7 +373,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                     Spacer(Modifier.width(6.dp))
                                                     Icon(
                                                         Icons.Rounded.VisibilityOff,
-                                                        contentDescription = "Ausgenommen",
+                                                        contentDescription = s(S.Excluded),
                                                         modifier = Modifier.size(14.dp),
                                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -396,7 +402,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         if (isAccSelected) {
                                             Icon(
                                                 Icons.Rounded.Check,
-                                                contentDescription = "Ausgewählt",
+                                                contentDescription = s(S.Selected),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -443,7 +449,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                         ) {
                             Text(
-                                item.labelDe,
+                                item.localizedLabel(),
                                 maxLines = 1,
                                 softWrap = false,
                                 fontWeight = FontWeight.SemiBold
@@ -496,7 +502,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Kategorie-Verlauf",
+                                        text = s(S.CategoryHistory),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
                                     )
@@ -515,7 +521,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 ) {
                                     Icon(
                                         Icons.Rounded.Close,
-                                        contentDescription = "Filter aufheben",
+                                        contentDescription = s(S.ClearFilter),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -527,7 +533,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 MiniInlineStat(
-                                    label = "Ø / ${granularityUnitSingular(granularity)}",
+                                    label = s(S.AveragePerUnit, L10n.unitSingular(granularity)),
                                     cents = catAvg,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -535,7 +541,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 MiniInlineStat(
-                                    label = "Min",
+                                    label = s(S.Min),
                                     cents = catMin,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -543,7 +549,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 MiniInlineStat(
-                                    label = "Max",
+                                    label = s(S.Max),
                                     cents = catMax,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -551,7 +557,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 MiniInlineStat(
-                                    label = "Gesamt",
+                                    label = s(S.Total),
                                     cents = catTotal,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -596,7 +602,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         .padding(horizontal = 8.dp, vertical = 5.dp)
                                 ) {
                                     Text(
-                                        text = g.labelDe,
+                                        text = g.localizedLabel(),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
@@ -665,7 +671,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     )
                                     if (previousEntry != null) {
                                         Text(
-                                            text = "Vergleich zu ${previousEntry.label} ${previousEntry.subLabel}".trim(),
+                                            text = s(S.ComparedTo, "${previousEntry.label} ${previousEntry.subLabel}".trim()),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -681,7 +687,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         else MaterialTheme.colorScheme.errorContainer
                                     ) {
                                         Text(
-                                            text = "Sparquote $savingsRate %",
+                                            text = s(S.SavingsRate, savingsRate),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
@@ -699,7 +705,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 StatMiniPill(
-                                    label = "Einkommen",
+                                    label = s(S.LegendIncome),
                                     cents = selectedEntry.incomeCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -710,7 +716,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatMiniPill(
-                                    label = "Ausgaben",
+                                    label = s(S.LegendExpense),
                                     cents = selectedEntry.expenseCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -721,7 +727,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatMiniPill(
-                                    label = if (selectedEntry.netCents >= 0) "Gewinn" else "Verlust",
+                                    label = if (selectedEntry.netCents >= 0) s(S.Profit) else s(S.Loss),
                                     cents = selectedEntry.netCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -748,19 +754,19 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     MetricChipBox(
-                                        label = "Ø pro Tag",
+                                        label = s(S.AveragePerDay),
                                         cents = dailyAvg,
-                                        subtitle = if (periodDetails.isOngoing) "Tag ${periodDetails.elapsedDays}/${periodDetails.daysInPeriod}"
-                                        else "${periodDetails.daysInPeriod} ${if (periodDetails.daysInPeriod == 1) "Tag" else "Tage"}",
+                                        subtitle = if (periodDetails.isOngoing) s(S.DayProgress, periodDetails.elapsedDays, periodDetails.daysInPeriod)
+                                        else qty(periodDetails.daysInPeriod, S.DayCountOne, S.DayCountOther),
                                         currencyCode = activeCurrency,
                                         hideBalances = settings.hideAllAmounts,
                                         seed = 311,
                                         modifier = Modifier.weight(1f)
                                     )
                                     MetricChipBox(
-                                        label = "Ø pro Buchung",
+                                        label = s(S.AveragePerBooking),
                                         cents = perTxAvg,
-                                        subtitle = "$activeTxCount ${if (activeTxCount == 1) "Buchung" else "Buchungen"}",
+                                        subtitle = qty(activeTxCount, S.BookingCountOne, S.BookingCountOther),
                                         currencyCode = activeCurrency,
                                         hideBalances = settings.hideAllAmounts,
                                         seed = 312,
@@ -794,7 +800,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                 )
                                                 Column {
                                                     Text(
-                                                        text = "Hochrechnung (${granularityUnitSingular(granularity)})",
+                                                        text = s(S.Projection, L10n.unitSingular(granularity)),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -806,7 +812,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                             hideBalances = settings.hideAllAmounts,
                                                             compactMask = true,
                                                             scrambleSeed = 314,
-                                                            prefix = "inkl. ",
+                                                            prefix = s(S.IncludingPrefix),
                                                             suffix = " offene Abos",
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
@@ -815,7 +821,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                         )
                                                     } else {
                                                         Text(
-                                                            text = "Hochgerechnet aus ${periodDetails.elapsedDays} von ${periodDetails.daysInPeriod} Tagen",
+                                                            text = s(S.ProjectedFromDays, periodDetails.elapsedDays, periodDetails.daysInPeriod),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                                                             maxLines = 1,
@@ -848,16 +854,16 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 val isGlobalView = selectedAccountUid == null
                                 val flowLabel = when {
                                     isGlobalView && periodTransferFlow.incomingCents > 0L && periodTransferFlow.outgoingCents == 0L ->
-                                        "In Töpfe verschoben"
+                                        s(S.MovedIntoPots)
                                     isGlobalView && periodTransferFlow.outgoingCents > 0L && periodTransferFlow.incomingCents == 0L ->
-                                        "Aus Töpfen entnommen"
-                                    isGlobalView -> "Topf-Umbuchungen (Netto)"
-                                    else -> "Umbuchungen (${periodTransferFlow.transferCount})"
+                                        s(S.TakenFromPots)
+                                    isGlobalView -> s(S.PotTransfersNet)
+                                    else -> s(S.TransfersCount, periodTransferFlow.transferCount)
                                 }
                                 val flowSub = if (isGlobalView) {
-                                    "Neutral · zählt nicht als Ausgabe"
+                                    s(S.NeutralNotExpense)
                                 } else {
-                                    "Neutral · keine Einnahme oder Ausgabe"
+                                    s(S.NeutralNotIncomeOrExpense)
                                 }
                                 val displayCents = when {
                                     isGlobalView && periodTransferFlow.outgoingCents == 0L -> periodTransferFlow.incomingCents
@@ -947,7 +953,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Ø über ${windowStats.periodCount} ${granularityUnitPlural(granularity)}",
+                                    text = s(S.AverageOver, windowStats.periodCount, L10n.unitPlural(granularity)),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -957,7 +963,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
                                         Text(
-                                            text = "Ø Sparquote ${windowStats.avgSavingsRatePct} %",
+                                            text = s(S.AvgSavingsRate, windowStats.avgSavingsRatePct ?: 0),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -972,7 +978,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 StatMiniPill(
-                                    label = "Ø Einkommen",
+                                    label = s(S.AvgIncome),
                                     cents = windowStats.avgIncomeCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -981,7 +987,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatMiniPill(
-                                    label = "Ø Ausgaben",
+                                    label = s(S.AvgExpenses),
                                     cents = windowStats.avgExpenseCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -990,7 +996,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatMiniPill(
-                                    label = "Ø Netto",
+                                    label = s(S.AvgNet),
                                     cents = windowStats.avgNetCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -1010,7 +1016,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     if (peakExp != null) {
                                         val peakIdx = entries.indexOf(peakExp)
                                         ExtremeJumpPill(
-                                            title = "Höchste Ausgaben",
+                                            title = s(S.HighestExpenses),
                                             periodLabel = "${peakExp.label} ${peakExp.subLabel}".trim(),
                                             cents = peakExp.expenseCents,
                                             accent = LossAccent,
@@ -1024,7 +1030,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     if (bestNet != null) {
                                         val bestIdx = entries.indexOf(bestNet)
                                         ExtremeJumpPill(
-                                            title = "Bestes Ergebnis",
+                                            title = s(S.BestResult),
                                             periodLabel = "${bestNet.label} ${bestNet.subLabel}".trim(),
                                             cents = bestNet.netCents,
                                             accent = IncomeAccent,
@@ -1068,7 +1074,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Vermögensverlauf",
+                                        text = s(S.BalanceTrend),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -1139,12 +1145,12 @@ fun ChartsScreen(viewModel: MainViewModel) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (mode == ChartMode.INCOME) "Top Einnahmen" else "Top Ausgaben-Kategorien",
+                            text = if (mode == ChartMode.INCOME) s(S.TopIncome) else s(S.TopExpenseCategories),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Tippen für Verlauf",
+                            text = s(S.TapForHistory),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1190,7 +1196,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                             modifier = Modifier.size(17.dp)
                                         )
                                         Text(
-                                            text = "Budgets: ${budgetHealth.withinLimitCount}/${budgetHealth.budgetedCount} im Rahmen",
+                                            text = s(S.BudgetsWithin, budgetHealth.withinLimitCount, budgetHealth.budgetedCount),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -1305,13 +1311,13 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         if (isFocused) {
                                             Icon(
                                                 Icons.AutoMirrored.Rounded.ShowChart,
-                                                contentDescription = "Aktiver Verlauf",
+                                                contentDescription = s(S.CategoryHistory),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(15.dp)
                                             )
                                         }
                                     }
-                                    val txWord = if (b.transactionCount == 1) "Buchung" else "Buchungen"
+                                    val txWord = qty(b.transactionCount, S.BookingCountOne, S.BookingCountOther)
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1334,7 +1340,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest
                                             ) {
                                                 Text(
-                                                    text = "Neu",
+                                                    text = s(S.NewBadge),
                                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -1380,7 +1386,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         hideBalances = settings.hideAllAmounts,
                                         compactMask = true,
                                         scrambleSeed = b.category.uid.hashCode() xor 0x33,
-                                        prefix = "Limit ",
+                                        prefix = s(S.LimitPrefix),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                         color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -1410,7 +1416,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = if (mode == ChartMode.INCOME) "Größte Einzel-Einnahmen" else "Größte Einzelbuchungen",
+                                text = if (mode == ChartMode.INCOME) s(S.LargestIncome) else s(S.LargestBookings),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1430,7 +1436,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = tx.comment.ifBlank { cat?.title ?: "Buchung" },
+                                            text = L10n.displayComment(tx.comment).ifBlank { cat?.title ?: s(S.BookingFallback) },
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
@@ -1501,14 +1507,14 @@ fun ChartsScreen(viewModel: MainViewModel) {
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = if (mode == ChartMode.INCOME) "Einnahmen nach Wochentag"
-                                        else "Ausgaben nach Wochentag",
+                                        text = if (mode == ChartMode.INCOME) s(S.IncomeByWeekday)
+                                        else s(S.ExpenseByWeekday),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = if (usingFullWindow) "Ø pro Wochentag (sichtbarer Zeitraum)"
-                                        else "Ø pro Wochentag (${selectedEntry?.label.orEmpty()})",
+                                        text = if (usingFullWindow) s(S.AvgPerWeekdayWindow)
+                                        else s(S.AvgPerWeekdayEntry, selectedEntry?.label.orEmpty()),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -1523,7 +1529,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                         color = IncomeAccent.copy(alpha = 0.16f)
                                     ) {
                                         Text(
-                                            text = "${periodDetails.noSpendDays}/${periodDetails.elapsedDays} ohne Ausg.",
+                                            text = s(S.NoSpendDays, periodDetails.noSpendDays, periodDetails.elapsedDays),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = IncomeAccent,
@@ -1573,7 +1579,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Fixkosten vs. Variabel",
+                                    text = s(S.FixedVsVariable),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1581,9 +1587,8 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     shape = CircleShape,
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                                 ) {
-                                    val aboWord = if (fixedVsVariable.activeRecurringCount == 1) "Abo" else "Abos"
-                                    Text(
-                                        text = "${fixedVsVariable.activeRecurringCount} aktive $aboWord",
+                                                                        Text(
+                                        text = qty(fixedVsVariable.activeRecurringCount, S.ActiveSubOne, S.ActiveSubOther),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1624,7 +1629,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 StatMiniPill(
-                                    label = "Fixkosten ($fixedPctInt %)",
+                                    label = s(S.FixedCosts, fixedPctInt),
                                     cents = fixedVsVariable.fixedCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -1633,7 +1638,7 @@ fun ChartsScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatMiniPill(
-                                    label = "Variabel ($variablePctInt %)",
+                                    label = s(S.VariableCosts, variablePctInt),
                                     cents = fixedVsVariable.variableCents,
                                     currencyCode = activeCurrency,
                                     hideBalances = settings.hideAllAmounts,
@@ -1657,17 +1662,17 @@ private fun computeDeltaPct(current: Long, previous: Long): Int? {
 }
 
 private fun granularityUnitSingular(g: ChartGranularity): String = when (g) {
-    ChartGranularity.YEAR -> "Jahr"
-    ChartGranularity.MONTH -> "Monat"
-    ChartGranularity.WEEK -> "Woche"
-    ChartGranularity.DAY -> "Tag"
+    ChartGranularity.YEAR -> L10n.unitSingular(ChartGranularity.YEAR)
+    ChartGranularity.MONTH -> L10n.unitSingular(ChartGranularity.MONTH)
+    ChartGranularity.WEEK -> L10n.unitSingular(ChartGranularity.WEEK)
+    ChartGranularity.DAY -> L10n.unitSingular(ChartGranularity.DAY)
 }
 
 private fun granularityUnitPlural(g: ChartGranularity): String = when (g) {
-    ChartGranularity.YEAR -> "Jahre"
-    ChartGranularity.MONTH -> "Monate"
-    ChartGranularity.WEEK -> "Wochen"
-    ChartGranularity.DAY -> "Tage"
+    ChartGranularity.YEAR -> L10n.unitPlural(ChartGranularity.YEAR)
+    ChartGranularity.MONTH -> L10n.unitPlural(ChartGranularity.MONTH)
+    ChartGranularity.WEEK -> L10n.unitPlural(ChartGranularity.WEEK)
+    ChartGranularity.DAY -> L10n.unitPlural(ChartGranularity.DAY)
 }
 
 @Composable

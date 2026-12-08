@@ -37,11 +37,15 @@ import de.haushaltsbuch.expressive.data.PeriodChartEntry
 import de.haushaltsbuch.expressive.data.WeekdaySpendingStat
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
-enum class ChartMode(val labelDe: String) {
-    GENERAL("Allgemein"),
-    EXPENSE("Ausgaben"),
-    INCOME("Einkommen")
+enum class ChartMode {
+    GENERAL, EXPENSE, INCOME
 }
 
 private val IncomeBarColor = Color(0xFF5FA585)
@@ -118,7 +122,7 @@ fun ExpressiveBarChart(
                     ) {
                         Text(
                             text = if (hideBalances) "Ø"
-                            else "Ø ${Formatters.formatCompactMoney(averageLineCents ?: 0L, currencyCode)}",
+                            else s(S.AverageLine, Formatters.formatCompactMoney(averageLineCents ?: 0L, currencyCode)),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,10 +230,10 @@ fun ExpressiveBarChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                LegendChip("Einkommen", IncomeBarColor)
-                LegendChip("Ausgaben", ExpenseBarColor)
-                LegendChip("Gewinn", ProfitBarColor)
-                LegendChip("Verlust", LossBarColor)
+                LegendChip(s(S.LegendIncome), IncomeBarColor)
+                LegendChip(s(S.LegendExpense), ExpenseBarColor)
+                LegendChip(s(S.LegendProfit), ProfitBarColor)
+                LegendChip(s(S.LegendLoss), LossBarColor)
             }
         }
     }
@@ -498,9 +502,8 @@ fun ExpressiveWeekdayChart(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val txWord = if (focused.txCount == 1) "Buchung" else "Buchungen"
                 Text(
-                    text = "${focused.shortLabel}: ${focused.txCount} $txWord${if (focused.isPeak) " · Spitzentag" else ""}",
+                    text = "${focused.shortLabel}: ${qty(focused.txCount, S.TxCountOne, S.TxCountOther)}${if (focused.isPeak) s(S.PeakDay) else ""}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

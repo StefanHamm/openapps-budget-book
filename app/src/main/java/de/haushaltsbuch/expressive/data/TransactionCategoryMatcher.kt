@@ -15,10 +15,20 @@ import kotlin.math.ln
 import kotlin.math.min
 import kotlin.math.pow
 
+enum class MatchReason {
+    NOTE_AND_HISTORY,
+    AMOUNT_AND_TIME,
+    SAME_AMOUNT,
+    SIMILAR_AMOUNT,
+    TIME,
+    WEEKDAY,
+    HISTORY
+}
+
 data class CategoryMatchResult(
     val bestCategoryUid: String?,
     val rankedCategoryUids: List<String>,
-    val reasonLabel: String?,
+    val reason: MatchReason?,
     val confidence: Float,
     val exactAmountMatchCount: Int
 )
@@ -69,7 +79,7 @@ object TransactionCategoryMatcher {
             return CategoryMatchResult(
                 bestCategoryUid = null,
                 rankedCategoryUids = emptyList(),
-                reasonLabel = null,
+                reason = null,
                 confidence = 0f,
                 exactAmountMatchCount = 0
             )
@@ -171,7 +181,7 @@ object TransactionCategoryMatcher {
             return CategoryMatchResult(
                 bestCategoryUid = null,
                 rankedCategoryUids = emptyList(),
-                reasonLabel = null,
+                reason = null,
                 confidence = 0f,
                 exactAmountMatchCount = 0
             )
@@ -195,7 +205,7 @@ object TransactionCategoryMatcher {
         val bestUid = ranked.firstOrNull() ?: return CategoryMatchResult(
             bestCategoryUid = null,
             rankedCategoryUids = emptyList(),
-            reasonLabel = null,
+            reason = null,
             confidence = 0f,
             exactAmountMatchCount = 0
         )
@@ -210,21 +220,21 @@ object TransactionCategoryMatcher {
         val hasCommentMatch = winningNeighbors.any { it.commentMatched }
         val hasWeekPartMatch = winningNeighbors.any { it.sameDayOfWeek || it.sameWeekPart }
 
-        val reasonLabel = when {
-            hasCommentMatch -> "Notiz & Verlauf"
-            exactCount > 0 && hasCloseTime -> "Betrag & Uhrzeit"
-            exactCount > 0 -> "Gleicher Betrag"
-            hasCloseAmount && hasCloseTime -> "Betrag & Uhrzeit"
-            hasCloseAmount -> "Ähnlicher Betrag"
-            hasCloseTime -> "Uhrzeit"
-            hasWeekPartMatch -> "Wochentag"
-            else -> "Verlauf"
+        val reason = when {
+            hasCommentMatch -> MatchReason.NOTE_AND_HISTORY
+            exactCount > 0 && hasCloseTime -> MatchReason.AMOUNT_AND_TIME
+            exactCount > 0 -> MatchReason.SAME_AMOUNT
+            hasCloseAmount && hasCloseTime -> MatchReason.AMOUNT_AND_TIME
+            hasCloseAmount -> MatchReason.SIMILAR_AMOUNT
+            hasCloseTime -> MatchReason.TIME
+            hasWeekPartMatch -> MatchReason.WEEKDAY
+            else -> MatchReason.HISTORY
         }
 
         return CategoryMatchResult(
             bestCategoryUid = bestUid,
             rankedCategoryUids = ranked,
-            reasonLabel = reasonLabel,
+            reason = reason,
             confidence = confidence,
             exactAmountMatchCount = exactCount
         )

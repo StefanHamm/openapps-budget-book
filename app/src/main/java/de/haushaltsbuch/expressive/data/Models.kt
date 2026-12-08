@@ -13,11 +13,25 @@ enum class TransactionType(val dbValue: String) {
     }
 }
 
-enum class RecurringPeriod(val dbValue: String, val labelDe: String) {
-    DAY("Day", "Täglich"),
-    WEEK("Week", "Wöchentlich"),
-    MONTH("Month", "Monatlich"),
-    YEAR("Year", "Jährlich");
+enum class AppLanguage(val tag: String, val nativeName: String) {
+    SYSTEM("", ""),
+    GERMAN("de", "Deutsch"),
+    ENGLISH("en", "English"),
+    FRENCH("fr", "Français");
+
+    companion object {
+        fun fromTag(tag: String?): AppLanguage {
+            if (tag.isNullOrBlank() || tag.equals("system", ignoreCase = true)) return SYSTEM
+            return entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) } ?: SYSTEM
+        }
+    }
+}
+
+enum class RecurringPeriod(val dbValue: String) {
+    DAY("Day"),
+    WEEK("Week"),
+    MONTH("Month"),
+    YEAR("Year");
 
     companion object {
         fun fromDb(value: String?): RecurringPeriod = when (value?.lowercase()) {
@@ -29,30 +43,20 @@ enum class RecurringPeriod(val dbValue: String, val labelDe: String) {
     }
 }
 
-enum class PeriodFilter(val labelDe: String) {
-    DAY("Tag"),
-    WEEK("Woche"),
-    MONTH("Monat"),
-    YEAR("Jahr"),
-    CUSTOM("Zeitraum")
+enum class PeriodFilter {
+    DAY, WEEK, MONTH, YEAR, CUSTOM
 }
 
-enum class ChartGranularity(val labelDe: String) {
-    YEAR("nach Jahr"),
-    MONTH("nach Monat"),
-    WEEK("nach Woche"),
-    DAY("nach Tag")
+enum class ChartGranularity {
+    YEAR, MONTH, WEEK, DAY
 }
 
-enum class ThemeMode(val labelDe: String) {
-    SYSTEM("System"),
-    DARK("Dunkel"),
-    LIGHT("Hell")
+enum class ThemeMode {
+    SYSTEM, DARK, LIGHT
 }
 
-enum class PrivacyScope(val labelDe: String) {
-    MAIN_BALANCE("Nur Kontostand"),
-    ALL_AMOUNTS("Alle Beträge")
+enum class PrivacyScope {
+    MAIN_BALANCE, ALL_AMOUNTS
 }
 
 data class Account(
@@ -205,7 +209,8 @@ data class AppSettings(
     val hideBalances: Boolean = false,
     val shakeToHideEnabled: Boolean = true,
     val privacyScope: PrivacyScope = PrivacyScope.MAIN_BALANCE,
-    val secureScreenInPrivacyMode: Boolean = false
+    val secureScreenInPrivacyMode: Boolean = false,
+    val language: AppLanguage = AppLanguage.SYSTEM
 ) {
     val hideAccountBalances: Boolean get() = hideBalances
     val hideAllAmounts: Boolean get() = hideBalances && privacyScope == PrivacyScope.ALL_AMOUNTS

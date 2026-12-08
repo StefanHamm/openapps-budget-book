@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import de.haushaltsbuch.expressive.i18n.DefaultCopy
 import java.time.LocalDate
 
 class HaushaltsbuchDbHelper(context: Context) :
@@ -152,7 +153,7 @@ class HaushaltsbuchDbHelper(context: Context) :
     fun seedDefaultData(db: SQLiteDatabase) {
         val defaultAccount = ContentValues().apply {
             put("uid", "main")
-            put("title", "Hauptkonto")
+            put("title", DefaultCopy.mainAccountTitle())
             put("icon", "cash")
             put("colorArgb", 0xFF9EBC8EL)
             put("currencyCode", "EUR")
@@ -166,21 +167,21 @@ class HaushaltsbuchDbHelper(context: Context) :
         db.insertWithOnConflict("accounts", null, defaultAccount, SQLiteDatabase.CONFLICT_IGNORE)
 
         val defaultCategories = listOf(
-            Category("DefaultHealth", "Gesundheit", TransactionType.EXPENSE, "heart", 0xFFF63B35L, 0, 0, 1),
-            Category("DefaultLeisure", "Freizeit", TransactionType.EXPENSE, "purse", 0xFF42BAA8L, 0, 0, 2),
-            Category("DefaultHome", "Zuhause", TransactionType.EXPENSE, "home", 0xFFFB8F37L, 0, 0, 3),
-            Category("DefaultCafe", "Café", TransactionType.EXPENSE, "cafe", 0xFFA883D6L, 0, 0, 4),
-            Category("DefaultEducation", "Bildung", TransactionType.EXPENSE, "education", 0xFF4995E5L, 0, 0, 5),
-            Category("DefaultPresents", "Geschenke", TransactionType.EXPENSE, "present", 0xFFE15195L, 0, 0, 6),
-            Category("DefaultProducts", "Lebensmittel", TransactionType.EXPENSE, "products", 0xFF68B145L, 0, 0, 7),
-            Category("DefaultFamily", "Familie", TransactionType.EXPENSE, "family", 0xFFF2B608L, 0, 0, 8),
-            Category("DefaultSport", "Workout", TransactionType.EXPENSE, "sport", 0xFFEA6E18L, 0, 0, 9),
-            Category("DefaultTransport", "Verkehrsmittel", TransactionType.EXPENSE, "transport", 0xFF2F72CFL, 0, 0, 10),
-            Category("other_expense", "Andere", TransactionType.EXPENSE, "other", 0xFF898B88L, 0, 0, 11),
-            Category("DefaultSalary", "Gehaltsabrechnung", TransactionType.INCOME, "prepaid", 0xFF2F72CFL, 0, 0, 1),
-            Category("DefaultPresent", "Geschenk", TransactionType.INCOME, "present", 0xFFDB4487L, 0, 0, 2),
-            Category("DefaultPercents", "Interessen", TransactionType.INCOME, "bank", 0xFF68B145L, 0, 0, 3),
-            Category("other_income", "Andere", TransactionType.INCOME, "other", 0xFF68B145L, 0, 0, 4)
+            Category("DefaultHealth", DefaultCopy.categoryTitle("DefaultHealth")!!, TransactionType.EXPENSE, "heart", 0xFFF63B35L, 0, 0, 1),
+            Category("DefaultLeisure", DefaultCopy.categoryTitle("DefaultLeisure")!!, TransactionType.EXPENSE, "purse", 0xFF42BAA8L, 0, 0, 2),
+            Category("DefaultHome", DefaultCopy.categoryTitle("DefaultHome")!!, TransactionType.EXPENSE, "home", 0xFFFB8F37L, 0, 0, 3),
+            Category("DefaultCafe", DefaultCopy.categoryTitle("DefaultCafe")!!, TransactionType.EXPENSE, "cafe", 0xFFA883D6L, 0, 0, 4),
+            Category("DefaultEducation", DefaultCopy.categoryTitle("DefaultEducation")!!, TransactionType.EXPENSE, "education", 0xFF4995E5L, 0, 0, 5),
+            Category("DefaultPresents", DefaultCopy.categoryTitle("DefaultPresents")!!, TransactionType.EXPENSE, "present", 0xFFE15195L, 0, 0, 6),
+            Category("DefaultProducts", DefaultCopy.categoryTitle("DefaultProducts")!!, TransactionType.EXPENSE, "products", 0xFF68B145L, 0, 0, 7),
+            Category("DefaultFamily", DefaultCopy.categoryTitle("DefaultFamily")!!, TransactionType.EXPENSE, "family", 0xFFF2B608L, 0, 0, 8),
+            Category("DefaultSport", DefaultCopy.categoryTitle("DefaultSport")!!, TransactionType.EXPENSE, "sport", 0xFFEA6E18L, 0, 0, 9),
+            Category("DefaultTransport", DefaultCopy.categoryTitle("DefaultTransport")!!, TransactionType.EXPENSE, "transport", 0xFF2F72CFL, 0, 0, 10),
+            Category("other_expense", DefaultCopy.categoryTitle("other_expense")!!, TransactionType.EXPENSE, "other", 0xFF898B88L, 0, 0, 11),
+            Category("DefaultSalary", DefaultCopy.categoryTitle("DefaultSalary")!!, TransactionType.INCOME, "prepaid", 0xFF2F72CFL, 0, 0, 1),
+            Category("DefaultPresent", DefaultCopy.categoryTitle("DefaultPresent")!!, TransactionType.INCOME, "present", 0xFFDB4487L, 0, 0, 2),
+            Category("DefaultPercents", DefaultCopy.categoryTitle("DefaultPercents")!!, TransactionType.INCOME, "bank", 0xFF68B145L, 0, 0, 3),
+            Category("other_income", DefaultCopy.categoryTitle("other_income")!!, TransactionType.INCOME, "other", 0xFF68B145L, 0, 0, 4)
         )
         for (cat in defaultCategories) {
             val cv = ContentValues().apply {
@@ -199,8 +200,8 @@ class HaushaltsbuchDbHelper(context: Context) :
 
         val defaultReminder = ContentValues().apply {
             put("uid", "everyDayExpenses")
-            put("title", "Erinnerung!")
-            put("message", "Vergiss nicht, deine heutigen Ausgaben einzutragen!")
+            put("title", DefaultCopy.reminderTitle())
+            put("message", DefaultCopy.reminderMessage())
             put("period", RecurringPeriod.DAY.dbValue)
             put("startDate", LocalDate.now().toString())
             put("time", "20:00")
@@ -212,23 +213,5 @@ class HaushaltsbuchDbHelper(context: Context) :
     companion object {
         const val DB_NAME = "haushaltsbuch_expressive.db"
         const val DB_VERSION = 3
-
-        val DEFAULT_CATEGORY_TITLES_DE: Map<String, String> = mapOf(
-            "DefaultHealth" to "Gesundheit",
-            "DefaultLeisure" to "Freizeit",
-            "DefaultHome" to "Zuhause",
-            "DefaultCafe" to "Café",
-            "DefaultEducation" to "Bildung",
-            "DefaultPresents" to "Geschenke",
-            "DefaultProducts" to "Lebensmittel",
-            "DefaultFamily" to "Familie",
-            "DefaultSport" to "Workout",
-            "DefaultTransport" to "Verkehrsmittel",
-            "other_expense" to "Andere",
-            "DefaultSalary" to "Gehaltsabrechnung",
-            "DefaultPresent" to "Geschenk",
-            "DefaultPercents" to "Interessen",
-            "other_income" to "Andere"
-        )
     }
 }

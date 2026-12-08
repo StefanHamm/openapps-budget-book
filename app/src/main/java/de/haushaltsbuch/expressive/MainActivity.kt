@@ -1,5 +1,8 @@
 package de.haushaltsbuch.expressive
 
+import android.app.Activity
+import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -17,7 +20,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import de.haushaltsbuch.expressive.i18n.LocaleHelper
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.s
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.haushaltsbuch.expressive.data.TransactionItem
 import de.haushaltsbuch.expressive.data.TransactionType
@@ -29,21 +36,39 @@ import de.haushaltsbuch.expressive.ui.theme.HaushaltsbuchTheme
 import java.time.LocalDate
 import kotlin.random.Random
 
-enum class MainDestination(val label: String, val icon: ImageVector) {
-    OVERVIEW("Start", Icons.Rounded.DonutLarge),
-    ACCOUNTS("Konten", Icons.Rounded.AccountBalanceWallet),
-    CHARTS("Tabellen", Icons.Rounded.BarChart),
-    CATEGORIES("Kategorien", Icons.Rounded.GridView),
-    PLANNING("Planung", Icons.Rounded.EventRepeat)
+enum class MainDestination(val labelKey: S, val icon: ImageVector) {
+    OVERVIEW(S.NavHome, Icons.Rounded.DonutLarge),
+    ACCOUNTS(S.NavAccounts, Icons.Rounded.AccountBalanceWallet),
+    CHARTS(S.NavCharts, Icons.Rounded.BarChart),
+    CATEGORIES(S.NavCategories, Icons.Rounded.GridView),
+    PLANNING(S.NavPlanning, Icons.Rounded.EventRepeat)
 }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val viewModel: MainViewModel = viewModel()
             val settings by viewModel.settings.collectAsState()
+            val context = LocalContext.current
+
+            LaunchedEffect(settings.language) {
+                val desired = settings.language.tag
+                val mismatch = LocaleHelper.storedTag(context) != desired
+                if (mismatch) {
+                    LocaleHelper.setTag(context, desired)
+                    (context.applicationContext as? Application)?.let { LocaleHelper.apply(it) }
+                }
+                viewModel.localizeStoredDefaults()
+                if (mismatch) {
+                    (context as? Activity)?.recreate()
+                }
+            }
 
             LaunchedEffect(Unit) {
                 val importName = intent?.getStringExtra("import_file")
@@ -162,8 +187,8 @@ private fun HaushaltsbuchApp(viewModel: MainViewModel) {
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { currentTab = dest },
-                                icon = { Icon(dest.icon, contentDescription = dest.label) },
-                                label = { Text(dest.label, maxLines = 1) }
+                                icon = { Icon(dest.icon, contentDescription = s(dest.labelKey)) },
+                                label = { Text(s(dest.labelKey), maxLines = 1) }
                             )
                         }
                     }

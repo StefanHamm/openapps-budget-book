@@ -2,8 +2,12 @@ package de.haushaltsbuch.expressive.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import de.haushaltsbuch.expressive.i18n.DefaultCopy
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -31,7 +35,7 @@ object MmBackupImporter {
     fun parseMmBackup(context: Context, inputStream: InputStream): ImportedBundle {
         val rawBytes = inputStream.readBytes()
         val zipOffset = findZipHeaderOffset(rawBytes)
-        require(zipOffset >= 0) { "Ungültiges .mmbackup-Archiv (kein ZIP-Header gefunden)" }
+        require(zipOffset >= 0) { L10n.get(S.ErrorInvalidBackup) }
 
         val tempDbFile = File(context.cacheDir, "import_myfinance_${System.currentTimeMillis()}.db")
         try {
@@ -47,7 +51,7 @@ object MmBackupImporter {
                     entry = zis.nextEntry
                 }
             }
-            require(extracted && tempDbFile.exists()) { "MyFinance.db wurde im Backup nicht gefunden" }
+            require(extracted && tempDbFile.exists()) { L10n.get(S.ErrorBackupDbMissing) }
 
             val db = SQLiteDatabase.openDatabase(
                 tempDbFile.absolutePath,
@@ -153,7 +157,7 @@ object MmBackupImporter {
                 val uid = c.getString(0)
                 accounts += Account(
                     uid = uid,
-                    title = c.getString(1)?.ifBlank { "Konto" } ?: "Konto",
+                    title = c.getString(1)?.ifBlank { L10n.get(S.AccountFallback) } ?: L10n.get(S.AccountFallback),
                     icon = c.getString(2) ?: "cash",
                     colorArgb = normalizeColorArgb(c.getLong(3)),
                     currencyCode = c.getString(4) ?: defaultCurrency,
@@ -179,7 +183,7 @@ object MmBackupImporter {
                 val uid = c.getString(0)
                 val rawTitle = c.getString(1).orEmpty().trim()
                 val title = rawTitle.ifBlank {
-                    HaushaltsbuchDbHelper.DEFAULT_CATEGORY_TITLES_DE[uid] ?: uid
+                    DefaultCopy.categoryTitle(uid) ?: uid
                 }
                 categories += Category(
                     uid = uid,
@@ -293,8 +297,8 @@ object MmBackupImporter {
                     } else {
                         reminders += ReminderItem(
                             uid = uid,
-                            title = title.ifBlank { "Erinnerung!" },
-                            message = text.ifBlank { "Vergiss nicht, deine heutigen Ausgaben einzutragen!" },
+                            title = title.ifBlank { DefaultCopy.reminderTitle() },
+                            message = text.ifBlank { DefaultCopy.reminderMessage() },
                             period = period,
                             startDate = startDate,
                             time = time,
@@ -567,7 +571,7 @@ object MmBackupImporter {
             val o = remArr.getJSONObject(i)
             reminders += ReminderItem(
                 uid = o.getString("uid"),
-                title = o.optString("title", "Erinnerung!"),
+                title = o.optString("title", DefaultCopy.reminderTitle()),
                 message = o.optString("message", ""),
                 period = RecurringPeriod.fromDb(o.optString("period", "Day")),
                 startDate = parseLocalDateSafe(o.optString("startDate")) ?: LocalDate.now(),
@@ -598,13 +602,13 @@ object MmBackupImporter {
         val catMap = categories.associateBy { it.uid }
         outputStream.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
         outputStream.writer(Charsets.UTF_8).use { writer ->
-            writer.appendLine("Datum;Typ;Betrag;Währung;Konto;Kategorie;Kommentar")
+            writer.appendLine(L10n.get(S.CsvHeader))
             transactions.sortedByDescending { it.date }.forEach { tx ->
                 val signedCents = if (tx.type == TransactionType.EXPENSE) -tx.amountCents else tx.amountCents
-                val amountStr = String.format(java.util.Locale.GERMANY, "%.2f", signedCents / 100.0)
-                val typeStr = if (tx.type == TransactionType.EXPENSE) "Ausgabe" else "Einnahme"
+                val amountStr = String.format(Locale.getDefault(), "%.2f", signedCents / 100.0)
+                val typeStr = if (tx.type == TransactionType.EXPENSE) L10n.get(S.ExpenseOne) else L10n.get(S.IncomeOne)
                 val accName = accMap[tx.accountUid]?.title ?: tx.accountUid
-                val catName = tx.categoryUid?.let { catMap[it]?.title } ?: "Startsaldo"
+                val catName = tx.categoryUid?.let { catMap[it]?.title } ?: L10n.get(S.CsvOpening)
                 val safeComment = tx.comment.replace(";", ",").replace("\n", " ")
                 writer.appendLine("${tx.date};$typeStr;$amountStr;${tx.currencyCode};$accName;$catName;$safeComment")
             }

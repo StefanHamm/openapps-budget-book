@@ -3,6 +3,7 @@ package de.haushaltsbuch.expressive.ui.screens
 import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -16,8 +17,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.haushaltsbuch.expressive.data.AppLanguage
 import de.haushaltsbuch.expressive.data.PrivacyScope
 import de.haushaltsbuch.expressive.data.ThemeMode
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.s
 import de.haushaltsbuch.expressive.ui.MainViewModel
 import de.haushaltsbuch.expressive.ui.components.PrivacyMoneyText
 
@@ -42,10 +47,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Einstellungen", fontWeight = FontWeight.Bold) },
+                title = { Text(s(S.Settings), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s(S.Back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -59,10 +64,54 @@ fun SettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Erscheinungsbild
             item {
                 Text(
-                    "Erscheinungsbild",
+                    s(S.LanguageSection),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 6.dp)
+                )
+            }
+            item {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(s(S.LanguageTitle), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            s(S.LanguageBody),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppLanguage.entries.forEach { language ->
+                                FilterChip(
+                                    selected = settings.language == language,
+                                    onClick = {
+                                        if (settings.language != language) {
+                                            viewModel.updateSettings { it.copy(language = language) }
+                                        }
+                                    },
+                                    label = {
+                                        Text(
+                                            if (language == AppLanguage.SYSTEM) s(S.LanguageSystem) else language.nativeName,
+                                            maxLines = 1
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    s(S.Appearance),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 6.dp)
@@ -81,9 +130,9 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Material You Dynamische Farben", style = MaterialTheme.typography.titleSmall)
+                                    Text(s(S.DynamicColor), style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        "Farben automatisch an dein Hintergrundbild anpassen (aus = Forest-Theme)",
+                                        s(S.DynamicColorBody),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -99,7 +148,7 @@ fun SettingsScreen(
                             HorizontalDivider()
                         }
 
-                        Text("Farbschema", style = MaterialTheme.typography.titleSmall)
+                        Text(s(S.ColorScheme), style = MaterialTheme.typography.titleSmall)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
@@ -119,7 +168,7 @@ fun SettingsScreen(
                                     shapes = shapes,
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                 ) {
-                                    Text(mode.labelDe, maxLines = 1, softWrap = false)
+                                    Text(mode.localizedLabel(), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -130,7 +179,7 @@ fun SettingsScreen(
             // Privatsphäre-Modus
             item {
                 Text(
-                    "Privatsphäre",
+                    s(S.Privacy),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 6.dp, top = 4.dp)
@@ -152,7 +201,7 @@ fun SettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text("Privatsphäre-Modus", style = MaterialTheme.typography.titleSmall)
+                                    Text(s(S.PrivacyMode), style = MaterialTheme.typography.titleSmall)
                                     if (settings.hideBalances) {
                                         Surface(
                                             shape = CircleShape,
@@ -173,7 +222,7 @@ fun SettingsScreen(
                                     }
                                 }
                                 Text(
-                                    "Ersetzt sensible Zahlen durch zufällige Buchstaben im Hacker-Stil",
+                                    s(S.PrivacyModeBody),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -195,9 +244,9 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Schütteln zum Umschalten", style = MaterialTheme.typography.titleSmall)
+                                Text(s(S.ShakeToToggle), style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "Handy schütteln, um den Kontostand sofort zu verschleiern oder wieder anzuzeigen",
+                                    s(S.ShakeToToggleBody),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -213,7 +262,7 @@ fun SettingsScreen(
 
                         HorizontalDivider()
 
-                        Text("Was wird verschleiert?", style = MaterialTheme.typography.titleSmall)
+                        Text(s(S.WhatIsHidden), style = MaterialTheme.typography.titleSmall)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
@@ -234,14 +283,14 @@ fun SettingsScreen(
                                     shapes = shapes,
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                 ) {
-                                    Text(scope.labelDe, maxLines = 1, softWrap = false)
+                                    Text(scope.localizedLabel(), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
                         Text(
                             text = when (settings.privacyScope) {
-                                PrivacyScope.MAIN_BALANCE -> "Ersetzt den Hauptkontostand und Kontosalden; einzelne Ausgaben bleiben sichtbar."
-                                PrivacyScope.ALL_AMOUNTS -> "Ersetzt alle Kontostände, Buchungen, Budgets und Diagrammwerte überall in der App."
+                                PrivacyScope.MAIN_BALANCE -> s(S.PrivacyMainBalanceBody)
+                                PrivacyScope.ALL_AMOUNTS -> s(S.PrivacyAllAmountsBody)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -255,9 +304,9 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Screenshots & App-Vorschau sperren", style = MaterialTheme.typography.titleSmall)
+                                Text(s(S.BlockScreenshots), style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "Verhindert Screenshots und blendet Inhalte im App-Umschalter aus, solange der Privatsphäre-Modus aktiv ist",
+                                    s(S.BlockScreenshotsBody),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -277,7 +326,7 @@ fun SettingsScreen(
             // Daten & Speicherung
             item {
                 Text(
-                    "Daten und Speicherung",
+                    s(S.DataStorage),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 6.dp, top = 4.dp)
@@ -291,43 +340,43 @@ fun SettingsScreen(
                     Column(modifier = Modifier.padding(vertical = 6.dp)) {
                         SettingsActionRow(
                             icon = Icons.Rounded.UploadFile,
-                            title = "Backup (.mmbackup) importieren",
-                            subtitle = "Original-Sicherheitskopie direkt aus Downloads laden",
+                            title = s(S.ImportBackup),
+                            subtitle = s(S.ImportBackupBody),
                             onClick = onImportMmBackup
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.Backup,
-                            title = "JSON-Sicherheitskopie erstellen",
-                            subtitle = "Vollständige Kopie aller Daten als JSON speichern",
+                            title = s(S.ExportJson),
+                            subtitle = s(S.ExportJsonBody),
                             onClick = onExportJson
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.Restore,
-                            title = "JSON-Sicherheitskopie wiederherstellen",
-                            subtitle = "Gespeicherte JSON-Datei importieren",
+                            title = s(S.RestoreJson),
+                            subtitle = s(S.RestoreJsonBody),
                             onClick = onImportJson
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.TableChart,
-                            title = "Buchungen als CSV exportieren",
-                            subtitle = "Excel-kompatible Tabelle (Semikolon, UTF-8)",
+                            title = s(S.ExportCsv),
+                            subtitle = s(S.ExportCsvBody),
                             onClick = onExportCsv
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.Refresh,
-                            title = "Bilanz neu berechnen",
-                            subtitle = "Kontostände exakt aus allen Buchungen & Transfers berechnen",
+                            title = s(S.Recalculate),
+                            subtitle = s(S.RecalculateBody),
                             onClick = { viewModel.recalculateBalances() }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.DeleteForever,
-                            title = "Alle Daten löschen",
-                            subtitle = "Datenbank zurücksetzen und Standardkategorien laden",
+                            title = s(S.DeleteAllData),
+                            subtitle = s(S.DeleteAllDataBody),
                             tint = MaterialTheme.colorScheme.error,
                             onClick = { showClearConfirm = true }
                         )
@@ -347,14 +396,14 @@ fun SettingsScreen(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text("Datenbank-Status", style = MaterialTheme.typography.titleSmall)
+                        Text(s(S.DbStatus), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "${accounts.size} Konten · ${categories.size} Kategorien · ${transactions.size} Buchungen · ${recurring.size} regelmäßige Zahlungen",
+                            s(S.DbStatusLine, accounts.size, categories.size, transactions.size, recurring.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "Haushaltsbuch Expressive · Material 3 Expressive",
+                            s(S.AboutLine),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
@@ -367,8 +416,8 @@ fun SettingsScreen(
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("Alle Daten löschen?") },
-            text = { Text("Alle Konten, Buchungen und regelmäßigen Zahlungen werden unwiderruflich entfernt.") },
+            title = { Text(s(S.DeleteAllTitle)) },
+            text = { Text(s(S.DeleteAllBody)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -376,10 +425,10 @@ fun SettingsScreen(
                         showClearConfirm = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Löschen") }
+                ) { Text(s(S.Delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showClearConfirm = false }) { Text(s(S.Cancel)) }
             }
         )
     }

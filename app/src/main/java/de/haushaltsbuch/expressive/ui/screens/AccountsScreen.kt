@@ -47,6 +47,12 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToLong
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,12 +85,12 @@ fun AccountsScreen(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Konten", fontWeight = FontWeight.Bold) },
+                title = { Text(s(S.NavAccounts), fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = { viewModel.togglePrivacyMode() }) {
                         Icon(
                             imageVector = if (settings.hideBalances) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (settings.hideBalances) "Privatsphäre-Modus aus" else "Privatsphäre-Modus an"
+                            contentDescription = if (settings.hideBalances) s(S.PrivacyOff) else s(S.PrivacyOn)
                         )
                     }
                     Button(
@@ -102,7 +108,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Konto",
+                            text = s(S.Account),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -137,7 +143,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = if (hasPots) "Verfügbar" else "Gesamt",
+                            text = if (hasPots) s(S.Available) else s(S.Total),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
@@ -174,7 +180,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                                 ) {
                                     Icon(
                                         Icons.Rounded.ContentCopy,
-                                        contentDescription = "Betrag kopieren",
+                                        contentDescription = s(S.CopyAmount),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(19.dp)
                                     )
@@ -205,7 +211,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                                         hideBalances = settings.hideAccountBalances,
                                         compactMask = true,
                                         scrambleSeed = 202,
-                                        prefix = "Inkl. Töpfe: ",
+                                        prefix = s(S.IncludingPots),
                                         style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1,
                                         softWrap = false,
@@ -255,7 +261,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Verlauf",
+                                text = s(S.History),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -295,7 +301,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Überweisen",
+                                text = s(S.TransferAction),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -335,7 +341,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Auto-Budget",
+                                text = s(S.AutoBudget),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -388,7 +394,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Text(
-                                    text = "Aus-/Einbuchungen als echte Umbuchungen zusammenführen, damit deine Statistik stimmt.",
+                                    text = s(S.MergeHint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                                 )
@@ -406,7 +412,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
             // Section Header: Konten & Töpfe
             item {
                 Text(
-                    text = "Konten & Töpfe",
+                    text = s(S.AccountsAndPots),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 2.dp, start = 4.dp)
@@ -445,9 +451,9 @@ fun AccountsScreen(viewModel: MainViewModel) {
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             val statusSubtitle = when {
-                                account.isPot -> "Topf · in Statistiken enthalten"
-                                !account.includeInStats && account.ignoreInBalance -> "Aus Saldo & Statistik ausgenommen"
-                                !account.includeInStats -> "Aus Statistik ausgenommen"
+                                account.isPot -> s(S.PotInStats)
+                                !account.includeInStats && account.ignoreInBalance -> s(S.ExcludedBalanceAndStats)
+                                !account.includeInStats -> s(S.ExcludedFromStats)
                                 else -> null
                             }
                             if (statusSubtitle != null) {
@@ -464,7 +470,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                         if (account.isPot) {
                             Icon(
                                 Icons.Rounded.Savings,
-                                contentDescription = "Topf",
+                                contentDescription = s(S.Pot),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .padding(end = 8.dp)
@@ -473,7 +479,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                         } else if (!account.includeInStats) {
                             Icon(
                                 Icons.Rounded.VisibilityOff,
-                                contentDescription = "Ausgenommen",
+                                contentDescription = s(S.Excluded),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .padding(end = 8.dp)
@@ -506,7 +512,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Auto-Budgets (Topf → Topf)",
+                        text = s(S.AutoBudgetsTitle),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -514,7 +520,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                         TextButton(onClick = { showCreateAutoBudget = true }) {
                             Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Neu")
+                            Text(s(S.New))
                         }
                     }
                 }
@@ -545,12 +551,12 @@ fun AccountsScreen(viewModel: MainViewModel) {
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Automatisches Topf-Budget einrichten",
+                                    text = s(S.SetupAutoBudget),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                                 Text(
-                                    text = "Verschiebe z.B. jeden Monat automatisch 250 € vom Hauptkonto in deinen Urlaubstopf.",
+                                    text = s(S.SetupAutoBudgetBody),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                                 )
@@ -660,11 +666,11 @@ fun AccountsScreen(viewModel: MainViewModel) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Text("Transferverlauf", style = MaterialTheme.typography.headlineSmall)
+                Text(s(S.History), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
                 if (transfers.isEmpty()) {
                     Text(
-                        "Noch keine Überweisungen zwischen Konten vorhanden.",
+                        s(S.NoTransfersYet),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 24.dp)
@@ -689,7 +695,7 @@ fun AccountsScreen(viewModel: MainViewModel) {
                                         fontWeight = FontWeight.Bold
                                     )
                                     IconButton(onClick = { viewModel.deleteTransfer(tr.uid) }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                                     }
                                 }
                             }
@@ -720,7 +726,7 @@ private fun AccountEditorDialog(
     var includeInStats by remember(account?.uid) { mutableStateOf(account?.includeInStats ?: true) }
     var balanceText by remember(account?.uid) {
         mutableStateOf(
-            if (account != null) String.format(java.util.Locale.GERMANY, "%.2f", account.balanceCents / 100.0)
+            if (account != null) Formatters.formatEditableAmount(account.balanceCents)
             else "0,00"
         )
     }
@@ -748,7 +754,7 @@ private fun AccountEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (account == null) "Neues Konto" else "Konto bearbeiten",
+                    text = if (account == null) s(S.NewAccount) else s(S.EditAccount),
                     modifier = Modifier.weight(1f)
                 )
                 if (onDelete != null) {
@@ -756,7 +762,7 @@ private fun AccountEditorDialog(
                         onClick = onDelete,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                     }
                 }
             }
@@ -781,7 +787,7 @@ private fun AccountEditorDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Kontoname") },
+                        label = { Text(s(S.AccountName)) },
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.weight(1f)
@@ -791,7 +797,7 @@ private fun AccountEditorDialog(
                 OutlinedTextField(
                     value = balanceText,
                     onValueChange = { balanceText = it },
-                    label = { Text(if (account == null) "Startsaldo (€)" else "Kontostand anpassen (€)") },
+                    label = { Text(if (account == null) s(S.OpeningBalanceField) else s(S.AdjustBalanceField)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(16.dp),
@@ -801,6 +807,7 @@ private fun AccountEditorDialog(
                 AutoIconPicker(
                     recommendation = recommendation,
                     selectedIconKey = icon,
+                    labelsForAccount = true,
                     colorArgb = colorArgb,
                     autoSelectEnabled = autoSelectIcon,
                     onSelectIcon = { entry ->
@@ -821,7 +828,7 @@ private fun AccountEditorDialog(
                     }
                 )
 
-                Text("Farbe", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.Color), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(CategoryIcons.colorPalette) { c ->
                         val selected = c == colorArgb
@@ -849,12 +856,12 @@ private fun AccountEditorDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Als Topf / Sparziel führen",
+                            s(S.TrackAsPot),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            "Separat vom verfügbaren Hauptsaldo anzeigen (z. B. Urlaubstopf)",
+                            s(S.TrackAsPotBody),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -870,12 +877,12 @@ private fun AccountEditorDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "In Statistiken einbeziehen",
+                            s(S.IncludeInStats),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            "Echte Ausgaben & Einnahmen zählen in Gesamt-Diagrammen mit; Umbuchungen bleiben neutral",
+                            s(S.IncludeInStatsBody),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -894,10 +901,10 @@ private fun AccountEditorDialog(
                     onSave(title, icon, colorArgb, ignoreInBalance, includeInStats, if (changed) cents else null)
                 },
                 enabled = title.isNotBlank()
-            ) { Text("Speichern") }
+            ) { Text(s(S.Save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 }
@@ -915,22 +922,22 @@ private fun NewTransferDialog(
     var comment by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    val dateFmt = remember { DateTimeFormatter.ofPattern("d. MMM yyyy", Locale.GERMANY) }
+    val dateFmt = remember(java.util.Locale.getDefault().language) { java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MMM d, yyyy" else if (java.util.Locale.getDefault().language == "fr") "d MMM yyyy" else "d. MMM yyyy", java.util.Locale.getDefault()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Neue Überweisung") },
+        title = { Text(s(S.NewTransfer)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Verschiebt Geld zwischen Konten oder Töpfen, ohne Ausgaben- oder Einkommensstatistiken zu verfälschen.",
+                    s(S.TransferExplainer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text("Von Konto", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.FromAccount), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(accounts) { acc ->
                         FilterChip(
@@ -940,7 +947,7 @@ private fun NewTransferDialog(
                         )
                     }
                 }
-                Text("Auf Konto", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.ToAccount), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(accounts) { acc ->
                         FilterChip(
@@ -953,7 +960,7 @@ private fun NewTransferDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Betrag (€)") },
+                    label = { Text(s(S.AmountEuro)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(16.dp),
@@ -965,7 +972,7 @@ private fun NewTransferDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Datum", style = MaterialTheme.typography.labelLarge)
+                        Text(s(S.Date), style = MaterialTheme.typography.labelLarge)
                         Text(
                             date.format(dateFmt),
                             style = MaterialTheme.typography.bodySmall,
@@ -975,13 +982,13 @@ private fun NewTransferDialog(
                     FilledTonalButton(onClick = { showDatePicker = true }) {
                         Icon(Icons.Rounded.CalendarToday, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Ändern")
+                        Text(s(S.Change))
                     }
                 }
                 OutlinedTextField(
                     value = comment,
                     onValueChange = { comment = it },
-                    label = { Text("Kommentar (optional)") },
+                    label = { Text(s(S.CommentOptional)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -993,10 +1000,10 @@ private fun NewTransferDialog(
             Button(
                 onClick = { onConfirm(fromUid, toUid, cents, date, comment) },
                 enabled = fromUid != toUid && cents > 0L
-            ) { Text("Überweisen") }
+            ) { Text(s(S.Transfer)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 
@@ -1014,10 +1021,10 @@ private fun NewTransferDialog(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(s(S.Ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showDatePicker = false }) { Text(s(S.Cancel)) }
             }
         ) {
             DatePicker(state = state)
@@ -1037,13 +1044,13 @@ private fun ConvertTransferPairsDialog(
     var selectedKeys by remember(pairs) {
         mutableStateOf(pairs.map { "${it.expenseTx.uid}:${it.incomeTx.uid}" }.toSet())
     }
-    val dateFmt = remember { DateTimeFormatter.ofPattern("d. MMM yyyy", Locale.GERMANY) }
+    val dateFmt = remember(java.util.Locale.getDefault().language) { java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MMM d, yyyy" else if (java.util.Locale.getDefault().language == "fr") "d MMM yyyy" else "d. MMM yyyy", java.util.Locale.getDefault()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "In Umbuchungen umwandeln",
+                text = s(S.ConvertToTransfers),
                 fontWeight = FontWeight.Bold
             )
         },
@@ -1053,8 +1060,7 @@ private fun ConvertTransferPairsDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "Diese Aus- und Einbuchungen haben denselben Betrag am selben Tag zwischen zwei Konten. " +
-                        "Nach der Umwandlung bleiben alle Kontostände exakt gleich – nur doppelte Ausgaben und Schein-Einnahmen verschwinden aus den Statistiken.",
+                    s(S.ConvertExplainer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1062,8 +1068,8 @@ private fun ConvertTransferPairsDialog(
                 pairs.forEach { pair ->
                     val key = "${pair.expenseTx.uid}:${pair.incomeTx.uid}"
                     val checked = key in selectedKeys
-                    val fromTitle = accMap[pair.expenseTx.accountUid]?.title ?: "Konto"
-                    val toTitle = accMap[pair.incomeTx.accountUid]?.title ?: "Topf"
+                    val fromTitle = accMap[pair.expenseTx.accountUid]?.title ?: s(S.AccountFallback)
+                    val toTitle = accMap[pair.incomeTx.accountUid]?.title ?: s(S.PotFallback)
                     val expCat = pair.expenseTx.categoryUid?.let { catMap[it]?.title }
                     val incCat = pair.incomeTx.categoryUid?.let { catMap[it]?.title }
 
@@ -1135,11 +1141,11 @@ private fun ConvertTransferPairsDialog(
                 onClick = { onConfirm(chosen) },
                 enabled = chosen.isNotEmpty()
             ) {
-                Text("Umwandeln (${chosen.size})")
+                Text(s(S.ConvertCount, chosen.size))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 }

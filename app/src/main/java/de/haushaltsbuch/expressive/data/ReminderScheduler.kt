@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import de.haushaltsbuch.expressive.MainActivity
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
 import java.util.Calendar
 
 object ReminderScheduler {
@@ -21,10 +23,10 @@ object ReminderScheduler {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Erinnerungen",
+            L10n.get(S.AddReminder),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Tägliche und regelmäßige Haushaltsbuch-Erinnerungen"
+            description = L10n.get(S.ReminderDefaultMessage)
         }
         nm.createNotificationChannel(channel)
     }
@@ -88,9 +90,9 @@ object ReminderScheduler {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         ReminderScheduler.ensureChannel(context)
-        val title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE) ?: "Haushaltsbuch"
+        val title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE) ?: L10n.get(S.ReminderDefaultTitle)
         val message = intent.getStringExtra(ReminderScheduler.EXTRA_MESSAGE)
-            ?: "Vergiss nicht, deine heutigen Ausgaben einzutragen!"
+            ?: L10n.get(S.ReminderDefaultMessage)
         val id = intent.getIntExtra(ReminderScheduler.EXTRA_NOTIFICATION_ID, 1001)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {

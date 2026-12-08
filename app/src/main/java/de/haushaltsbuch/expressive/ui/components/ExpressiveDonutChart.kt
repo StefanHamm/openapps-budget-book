@@ -28,6 +28,12 @@ import androidx.compose.ui.unit.dp
 import de.haushaltsbuch.expressive.data.CategoryBreakdown
 import kotlin.math.atan2
 import kotlin.math.hypot
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @Composable
 fun ExpressiveDonutChart(
@@ -198,7 +204,7 @@ fun ExpressiveDonutChart(
                 if (breakdowns.isNotEmpty()) {
                     val txCount = breakdowns.sumOf { it.transactionCount }
                     Text(
-                        text = if (txCount == 1) "1 Buchung" else "$txCount Buchungen",
+                        text = qty(txCount, S.BookingCountOne, S.BookingCountOther),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

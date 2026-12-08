@@ -24,6 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @Composable
 fun AutoIconPicker(
@@ -33,7 +39,8 @@ fun AutoIconPicker(
     autoSelectEnabled: Boolean,
     onSelectIcon: (CategoryIcons.IconEntry) -> Unit,
     onEnableAutoSelect: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    labelsForAccount: Boolean = false
 ) {
     val listState = rememberLazyListState()
     val bestMatch = recommendation.bestMatch
@@ -53,7 +60,7 @@ fun AutoIconPicker(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Symbol", style = MaterialTheme.typography.labelLarge)
+            Text(s(S.Symbol), style = MaterialTheme.typography.labelLarge)
 
             when {
                 autoSelectEnabled -> {
@@ -82,7 +89,7 @@ fun AutoIconPicker(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = if (bestMatch != null) "Auto · ${bestMatch.label}" else "Auto",
+                                text = if (bestMatch != null) s(S.AutoWithLabel, iconText(bestMatch.key, labelsForAccount)) else s(S.Auto),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -115,7 +122,7 @@ fun AutoIconPicker(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Vorschlag: ${bestMatch.label}",
+                                text = s(S.SuggestionPrefix, iconText(bestMatch.key, labelsForAccount)),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -144,7 +151,7 @@ fun AutoIconPicker(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Auto",
+                                text = s(S.Auto),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -190,12 +197,12 @@ fun AutoIconPicker(
                     ) {
                         Icon(
                             imageVector = entry.icon,
-                            contentDescription = entry.label,
+                            contentDescription = iconText(entry.key, labelsForAccount),
                             tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = entry.label,
+                            text = iconText(entry.key, labelsForAccount),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
@@ -232,7 +239,7 @@ fun AutoIconPicker(
                 ) {
                     Icon(
                         imageVector = entry.icon,
-                        contentDescription = entry.label,
+                        contentDescription = iconText(entry.key, labelsForAccount),
                         tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

@@ -43,8 +43,15 @@ import de.haushaltsbuch.expressive.ui.components.CategoryIcons
 import de.haushaltsbuch.expressive.ui.components.ExpressiveCategoryBadge
 import de.haushaltsbuch.expressive.ui.components.IconContext
 import de.haushaltsbuch.expressive.ui.components.IconRecommender
+import de.haushaltsbuch.expressive.ui.components.Formatters
 import de.haushaltsbuch.expressive.ui.components.PrivacyMoneyText
 import kotlin.math.roundToLong
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -84,7 +91,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Kategorien", fontWeight = FontWeight.Bold) },
+                title = { Text(s(S.CategoriesTitle), fontWeight = FontWeight.Bold) },
                 actions = {
                     Button(
                         onClick = { showCreate = true },
@@ -101,7 +108,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Kategorie",
+                            text = s(S.AddCategory),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -132,7 +139,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                     shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                 ) {
-                    Text("Ausgaben", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(s(S.Expenses), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
                 ToggleButton(
                     checked = selectedType == TransactionType.INCOME,
@@ -143,7 +150,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                 ) {
-                    Text("Einkommen", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(s(S.Income), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
 
@@ -171,7 +178,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "Verwendet ($usedCount)",
+                            text = s(S.UsedCount, usedCount),
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             softWrap = false,
@@ -189,7 +196,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "Unbenutzt (${unusedCategories.size})",
+                            text = s(S.UnusedCount, unusedCategories.size),
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             softWrap = false,
@@ -223,12 +230,12 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.SwapHoriz,
-                                    contentDescription = "Buchungen migrieren",
+                                    contentDescription = s(S.MigrateBookings),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Buchungen migrieren",
+                                    text = s(S.MigrateBookings),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -251,12 +258,12 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DeleteSweep,
-                                    contentDescription = "Unbenutzte Kategorien löschen",
+                                    contentDescription = s(S.Cleanup),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Aufräumen",
+                                    text = s(S.Cleanup),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -303,7 +310,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                         ) {
                             Icon(
                                 imageVector = if (isUsed) Icons.Rounded.CheckCircle else Icons.Rounded.RemoveCircleOutline,
-                                contentDescription = if (isUsed) "Verwendet" else "Unbenutzt",
+                                contentDescription = if (isUsed) s(S.Used) else s(S.Unused),
                                 tint = if (isUsed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
@@ -368,7 +375,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
     }
 
     if (showDeleteUnusedDialog && unusedCategories.isNotEmpty()) {
-        val typeLabel = if (selectedType == TransactionType.EXPENSE) "Ausgaben" else "Einkommen"
+        val typeLabel = if (selectedType == TransactionType.EXPENSE) s(S.Expenses) else s(S.Income)
         AlertDialog(
             onDismissRequest = { showDeleteUnusedDialog = false },
             icon = {
@@ -378,7 +385,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                     tint = MaterialTheme.colorScheme.error
                 )
             },
-            title = { Text("Unbenutzte Kategorien löschen?") },
+            title = { Text(s(S.DeleteUnusedTitle)) },
             text = {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -387,7 +394,7 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
-                        text = "${unusedCategories.size} unbenutzte $typeLabel-Kategorien werden in keinen Buchungen oder regelmäßigen Zahlungen verwendet und können sicher entfernt werden:",
+                        text = s(S.DeleteUnusedBody, unusedCategories.size, typeLabel),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     unusedCategories.forEach { cat ->
@@ -411,12 +418,12 @@ fun CategoriesScreen(viewModel: MainViewModel) {
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Alle löschen")
+                    Text(s(S.DeleteAll))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteUnusedDialog = false }) {
-                    Text("Abbrechen")
+                    Text(s(S.Cancel))
                 }
             }
         )
@@ -504,8 +511,8 @@ fun CategoriesScreen(viewModel: MainViewModel) {
 
 private fun formatUsageSummary(txCount: Int, recurringCount: Int): String {
     val parts = buildList {
-        if (txCount > 0) add(if (txCount == 1) "1 Buchung" else "$txCount Buchungen")
-        if (recurringCount > 0) add(if (recurringCount == 1) "1 regelmäßige Zahlung" else "$recurringCount regelmäßige Zahlungen")
+        if (txCount > 0) add(L10n.qty(txCount, S.BookingCountOne, S.BookingCountOther))
+        if (recurringCount > 0) add(L10n.qty(recurringCount, S.RecurringCountOne, S.RecurringCountOther))
     }
     return parts.joinToString(", ")
 }
@@ -543,7 +550,7 @@ private fun CategoryEditorDialog(
     var limitText by remember(category?.uid) {
         mutableStateOf(
             if (category != null && category.limitAmountCents > 0L)
-                String.format(java.util.Locale.GERMANY, "%.0f", category.limitAmountCents / 100.0)
+                Formatters.formatEditableAmount(category.limitAmountCents, 0)
             else ""
         )
     }
@@ -584,7 +591,7 @@ private fun CategoryEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (category == null) "Neue Kategorie" else "Kategorie bearbeiten",
+                    text = if (category == null) s(S.NewCategory) else s(S.EditCategory),
                     modifier = Modifier.weight(1f)
                 )
                 if (onDelete != null) {
@@ -598,7 +605,7 @@ private fun CategoryEditorDialog(
                         },
                         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                     }
                 }
             }
@@ -638,9 +645,9 @@ private fun CategoryEditorDialog(
                                 )
                                 Text(
                                     text = if (isUsed) {
-                                        "In Verwendung: $usageSummary"
+                                        s(S.InUseSummary, usageSummary)
                                     } else {
-                                        "Unbenutzt – kann sicher gelöscht werden"
+                                        s(S.UnusedSafe)
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (isUsed) {
@@ -666,7 +673,7 @@ private fun CategoryEditorDialog(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "Buchungen migrieren",
+                                        text = s(S.MigrateBookings),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -691,11 +698,11 @@ private fun CategoryEditorDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Name") },
+                        label = { Text(s(S.Name)) },
                         singleLine = true,
                         isError = isDuplicate,
                         supportingText = if (isDuplicate) {
-                            { Text("Kategorie existiert bereits") }
+                            { Text(s(S.CategoryExists)) }
                         } else null,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.weight(1f)
@@ -705,7 +712,7 @@ private fun CategoryEditorDialog(
                 OutlinedTextField(
                     value = limitText,
                     onValueChange = { limitText = it },
-                    label = { Text("Monatsbudget in € (optional)") },
+                    label = { Text(s(S.MonthlyBudgetOptional)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(16.dp),
@@ -735,7 +742,7 @@ private fun CategoryEditorDialog(
                     }
                 )
 
-                Text("Farbe", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.Color), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(CategoryIcons.colorPalette) { c ->
                         val selected = c == colorArgb
@@ -765,21 +772,21 @@ private fun CategoryEditorDialog(
                     onSave(trimmedTitle, category?.type ?: defaultType, icon, colorArgb, limitCents)
                 },
                 enabled = trimmedTitle.isNotEmpty() && !isDuplicate
-            ) { Text("Speichern") }
+            ) { Text(s(S.Save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 
     if (showConfirmUsedDelete && category != null && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showConfirmUsedDelete = false },
-            title = { Text("Kategorie ist in Verwendung") },
+            title = { Text(s(S.CategoryInUseTitle)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "„${category.title}“ wird in $usageSummary verwendet. Beim Löschen wird die Kategorie von diesen Einträgen entfernt. Trotzdem löschen?"
+                        s(S.CategoryInUseBody, category.title, usageSummary)
                     )
                     if (onMigrate != null) {
                         FilledTonalButton(
@@ -796,7 +803,7 @@ private fun CategoryEditorDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Stattdessen migrieren & löschen")
+                            Text(s(S.MigrateAndDeleteInstead))
                         }
                     }
                 }
@@ -812,12 +819,12 @@ private fun CategoryEditorDialog(
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Trotzdem löschen")
+                    Text(s(S.DeleteAnyway))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmUsedDelete = false }) {
-                    Text("Abbrechen")
+                    Text(s(S.Cancel))
                 }
             }
         )

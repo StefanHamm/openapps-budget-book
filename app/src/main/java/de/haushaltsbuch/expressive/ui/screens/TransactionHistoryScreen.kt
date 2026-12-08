@@ -39,6 +39,12 @@ import de.haushaltsbuch.expressive.ui.components.ExpressiveCategoryBadge
 import de.haushaltsbuch.expressive.ui.components.Formatters
 import de.haushaltsbuch.expressive.ui.components.PrivacyMoneyText
 import java.time.LocalDate
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 private enum class HistoryTypeFilter {
     ALL, EXPENSE, INCOME, TRANSFERS
@@ -105,8 +111,8 @@ fun TransactionHistoryScreen(
                     (filterCategoryUid == null || tx.categoryUid == filterCategoryUid) &&
                     (filterAccountUid == null || tx.accountUid == filterAccountUid) &&
                     (query.isBlank() ||
-                        tx.comment.contains(query, ignoreCase = true) ||
-                        (tx.categoryUid?.let { catMap[it]?.title } ?: "Startsaldo").contains(query, ignoreCase = true) ||
+                        L10n.commentMatches(tx.comment, query) ||
+                        (tx.categoryUid?.let { catMap[it]?.title } ?: L10n.get(S.OpeningBalanceNote)).contains(query, ignoreCase = true) ||
                         (accMap[tx.accountUid]?.title ?: "").contains(query, ignoreCase = true))
             }
         }
@@ -119,9 +125,8 @@ fun TransactionHistoryScreen(
             transfers.filter { tr ->
                 (filterAccountUid == null || tr.fromAccountUid == filterAccountUid || tr.toAccountUid == filterAccountUid) &&
                     (query.isBlank() ||
-                        "umbuchung".contains(query, ignoreCase = true) ||
-                        "überweisung".contains(query, ignoreCase = true) ||
-                        tr.comment.contains(query, ignoreCase = true) ||
+                        L10n.transferQueryMatches(query) ||
+                        L10n.commentMatches(tr.comment, query) ||
                         (accMap[tr.fromAccountUid]?.title ?: "").contains(query, ignoreCase = true) ||
                         (accMap[tr.toAccountUid]?.title ?: "").contains(query, ignoreCase = true))
             }
@@ -153,7 +158,7 @@ fun TransactionHistoryScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "${selectedUids.size} ausgewählt",
+                            text = s(S.SelectedCount, selectedUids.size),
                             fontWeight = FontWeight.Bold
                         )
                     },
@@ -164,7 +169,7 @@ fun TransactionHistoryScreen(
                                 selectedUids = emptySet()
                             }
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Auswahl beenden")
+                            Icon(Icons.Rounded.Close, contentDescription = s(S.EndSelection))
                         }
                     },
                     actions = {
@@ -178,7 +183,7 @@ fun TransactionHistoryScreen(
                                     }
                                 }
                             ) {
-                                Text(if (allFilteredSelected) "Keine" else "Alle (${filtered.size})")
+                                Text(if (allFilteredSelected) s(S.None) else s(S.SelectAllCount, filtered.size))
                             }
                         }
                     },
@@ -190,11 +195,11 @@ fun TransactionHistoryScreen(
                 TopAppBar(
                     title = {
                         Column {
-                            Text("Transaktionsverlauf", fontWeight = FontWeight.Bold)
+                            Text(s(S.TxHistory), fontWeight = FontWeight.Bold)
                             val countText = buildString {
-                                append("${filtered.size} Buchungen")
+                                append(L10n.get(S.HistoryCount, filtered.size))
                                 if (filteredTransfers.isNotEmpty()) {
-                                    append(" · ${filteredTransfers.size} Umbuchungen")
+                                    append(L10n.get(S.HistoryTransferCount, filteredTransfers.size))
                                 }
                             }
                             Text(
@@ -206,7 +211,7 @@ fun TransactionHistoryScreen(
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zurück")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s(S.Back))
                         }
                     },
                     actions = {
@@ -229,7 +234,7 @@ fun TransactionHistoryScreen(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = "Migrieren",
+                                    text = s(S.Migrate),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -261,8 +266,8 @@ fun TransactionHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val hintText = when {
-                            selectedUids.isEmpty() -> "Tippe Buchungen an, um ihre Kategorie gemeinsam zu ändern"
-                            selectedTypes.size > 1 -> "Bitte nur Ausgaben oder nur Einkommen gleichzeitig auswählen"
+                            selectedUids.isEmpty() -> s(S.SelectToRecategorize)
+                            selectedTypes.size > 1 -> s(S.SelectOneTypeOnly)
                             else -> null
                         }
                         if (hintText != null) {
@@ -288,9 +293,9 @@ fun TransactionHistoryScreen(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = if (selectedUids.isEmpty()) {
-                                    "Kategorie ändern"
+                                    s(S.ChangeCategory)
                                 } else {
-                                    "Kategorie ändern (${selectedUids.size})"
+                                    s(S.ChangeCategoryCount, selectedUids.size)
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
@@ -312,7 +317,7 @@ fun TransactionHistoryScreen(
                 onValueChange = { query = it },
                 placeholder = {
                     Text(
-                        "Kategorie, Konto, Notiz suchen...",
+                        s(S.SearchHistory),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -321,7 +326,7 @@ fun TransactionHistoryScreen(
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Leeren")
+                            Icon(Icons.Rounded.Close, contentDescription = s(S.Clear))
                         }
                     }
                 },
@@ -337,7 +342,7 @@ fun TransactionHistoryScreen(
                     FilterChip(
                         selected = filterMode == HistoryTypeFilter.ALL,
                         onClick = { filterMode = HistoryTypeFilter.ALL },
-                        label = { Text("Alle") }
+                        label = { Text(s(S.All)) }
                     )
                 }
                 item {
@@ -346,7 +351,7 @@ fun TransactionHistoryScreen(
                         onClick = {
                             filterMode = if (filterMode == HistoryTypeFilter.EXPENSE) HistoryTypeFilter.ALL else HistoryTypeFilter.EXPENSE
                         },
-                        label = { Text("Ausgaben") }
+                        label = { Text(s(S.Expenses)) }
                     )
                 }
                 item {
@@ -355,7 +360,7 @@ fun TransactionHistoryScreen(
                         onClick = {
                             filterMode = if (filterMode == HistoryTypeFilter.INCOME) HistoryTypeFilter.ALL else HistoryTypeFilter.INCOME
                         },
-                        label = { Text("Einkommen") }
+                        label = { Text(s(S.Income)) }
                     )
                 }
                 if (transfers.isNotEmpty() && filterCategoryUid == null) {
@@ -365,12 +370,12 @@ fun TransactionHistoryScreen(
                             onClick = {
                                 filterMode = if (filterMode == HistoryTypeFilter.TRANSFERS) HistoryTypeFilter.ALL else HistoryTypeFilter.TRANSFERS
                             },
-                            label = { Text("Umbuchungen") }
+                            label = { Text(s(S.TransfersFilter)) }
                         )
                     }
                 }
                 if (filterCategoryUid != null) {
-                    val catName = catMap[filterCategoryUid]?.title ?: "Kategorie"
+                    val catName = catMap[filterCategoryUid]?.title ?: s(S.Category)
                     item {
                         InputChip(
                             selected = true,
@@ -508,7 +513,7 @@ fun TransactionHistoryScreen(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Rounded.CheckCircle,
-                                                        contentDescription = "Ausgewählt",
+                                                        contentDescription = s(S.Selected),
                                                         tint = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier.size(22.dp)
                                                     )
@@ -518,16 +523,16 @@ fun TransactionHistoryScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = cat?.title ?: "Startsaldo / Anpassung",
+                                                text = cat?.title ?: s(S.OpeningOrAdjustment),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             val sub = buildString {
-                                                append(acc?.title ?: "Konto")
+                                                append(acc?.title ?: s(S.AccountFallback))
                                                 if (tx.comment.isNotBlank()) {
                                                     append(" · ")
-                                                    append(tx.comment)
+                                                    append(L10n.displayComment(tx.comment))
                                                 }
                                             }
                                             Text(
@@ -560,18 +565,18 @@ fun TransactionHistoryScreen(
                             }
                             is HistoryEntry.Tr -> {
                                 val tr = entry.item
-                                val fromTitle = accMap[tr.fromAccountUid]?.title ?: "Konto"
-                                val toTitle = accMap[tr.toAccountUid]?.title ?: "Topf"
+                                val fromTitle = accMap[tr.fromAccountUid]?.title ?: s(S.AccountFallback)
+                                val toTitle = accMap[tr.toAccountUid]?.title ?: s(S.PotFallback)
                                 val headline = when (filterAccountUid) {
-                                    tr.toAccountUid -> "Umbuchung von $fromTitle"
-                                    tr.fromAccountUid -> "Umbuchung an $toTitle"
+                                    tr.toAccountUid -> s(S.TransferFrom, fromTitle)
+                                    tr.fromAccountUid -> s(S.TransferTo, toTitle)
                                     else -> "$fromTitle → $toTitle"
                                 }
                                 val sub = buildString {
-                                    append("Umbuchung")
+                                    append(s(S.TransferWord))
                                     if (tr.comment.isNotBlank()) {
                                         append(" · ")
-                                        append(tr.comment)
+                                        append(L10n.displayComment(tr.comment))
                                     }
                                 }
                                 val signedCents = when (filterAccountUid) {
@@ -604,7 +609,7 @@ fun TransactionHistoryScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.SwapHoriz,
-                                                contentDescription = "Umbuchung",
+                                                contentDescription = s(S.TransferWord),
                                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -665,11 +670,11 @@ fun TransactionHistoryScreen(
     }
 
     inspectingTransfer?.let { tr ->
-        val fromTitle = accMap[tr.fromAccountUid]?.title ?: "Konto"
-        val toTitle = accMap[tr.toAccountUid]?.title ?: "Topf"
+        val fromTitle = accMap[tr.fromAccountUid]?.title ?: s(S.AccountFallback)
+        val toTitle = accMap[tr.toAccountUid]?.title ?: s(S.PotFallback)
         AlertDialog(
             onDismissRequest = { inspectingTransfer = null },
-            title = { Text("Umbuchung") },
+            title = { Text(s(S.TransferWord)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -688,25 +693,25 @@ fun TransactionHistoryScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Datum: ${Formatters.formatTransactionDateHeader(tr.date)}",
+                        text = "${s(S.Date)}: ${Formatters.formatTransactionDateHeader(tr.date)}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (tr.comment.isNotBlank()) {
                         Text(
-                            text = "Notiz: ${tr.comment}",
+                            text = s(S.NotePrefix, L10n.displayComment(tr.comment)),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
                     Text(
-                        text = "Interne Umbuchungen sind neutral und beeinflussen weder Einkommen noch Ausgaben.",
+                        text = s(S.TransferNeutralBody),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { inspectingTransfer = null }) { Text("Schließen") }
+                TextButton(onClick = { inspectingTransfer = null }) { Text(s(S.Close)) }
             },
             dismissButton = {
                 TextButton(
@@ -718,7 +723,7 @@ fun TransactionHistoryScreen(
                 ) {
                     Icon(Icons.Rounded.DeleteOutline, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Löschen")
+                    Text(s(S.Delete))
                 }
             }
         )

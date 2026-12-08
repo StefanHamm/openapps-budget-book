@@ -10,6 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @Composable
 fun CalculatorKeypad(
@@ -88,7 +94,7 @@ fun CalculatorKeypad(
                         contentPadding = PaddingValues(0.dp)
                     ) {
                         if (isBack) {
-                            Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = "Löschen")
+                            Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = s(S.Delete))
                         } else {
                             Text(
                                 text = key,
@@ -113,7 +119,7 @@ fun CalculatorKeypad(
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             ) {
-                Text("= Ergebnis übernehmen", fontWeight = FontWeight.Bold)
+                Text(s(S.UseResult), fontWeight = FontWeight.Bold)
             }
         }
     }

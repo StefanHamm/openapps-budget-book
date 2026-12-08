@@ -33,6 +33,12 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToLong
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @Composable
 fun AutoBudgetCard(
@@ -48,7 +54,7 @@ fun AutoBudgetCard(
     hideAccountBalance: Boolean = hideBalances
 ) {
     val nextDate = item.nextOccurrenceDate()
-    val dateStr = nextDate.format(DateTimeFormatter.ofPattern("d. MMM yyyy", Locale.GERMANY))
+    val dateStr = nextDate.format(java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MMM d, yyyy" else if (java.util.Locale.getDefault().language == "fr") "d MMM yyyy" else "d. MMM yyyy", java.util.Locale.getDefault()))
 
     Card(
         onClick = onClick,
@@ -87,7 +93,7 @@ fun AutoBudgetCard(
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
-                                    text = "Auto",
+                                    text = s(S.Auto),
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     softWrap = false,
@@ -103,7 +109,7 @@ fun AutoBudgetCard(
                         hideBalances = hideBalances,
                         compactMask = true,
                         scrambleSeed = item.uid.hashCode(),
-                        suffix = " · ${item.period.labelDe}",
+                        suffix = " · ${item.period.localizedLabel()}",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleSmall,
@@ -142,7 +148,7 @@ fun AutoBudgetCard(
                             iconSize = 16.dp
                         )
                         Text(
-                            text = fromAccount?.title ?: "Quelle",
+                            text = fromAccount?.title ?: s(S.SourceFallback),
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -156,7 +162,7 @@ fun AutoBudgetCard(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = "nach",
+                            contentDescription = s(S.ToAccount),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -170,7 +176,7 @@ fun AutoBudgetCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = toAccount?.title ?: "Ziel",
+                            text = toAccount?.title ?: s(S.TargetFallback),
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -196,7 +202,7 @@ fun AutoBudgetCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Sparziel ${toAccount.title}",
+                            text = s(S.SavingsGoalOf, toAccount.title),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -258,7 +264,7 @@ fun AutoBudgetCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Nächste: $dateStr",
+                        text = s(S.NextDue, dateStr),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -274,7 +280,7 @@ fun AutoBudgetCard(
                     modifier = Modifier.height(34.dp)
                 ) {
                     Text(
-                        "Jetzt umbuchen",
+                        s(S.TransferNow),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         softWrap = false
@@ -308,14 +314,14 @@ fun RecurringTransferEditorDialog(
     }
     var amountText by remember {
         mutableStateOf(
-            if (existing != null) String.format(Locale.GERMANY, "%.2f", existing.amountCents / 100.0)
+            if (existing != null) Formatters.formatEditableAmount(existing.amountCents)
             else "250,00"
         )
     }
     var goalText by remember {
         mutableStateOf(
             if (existing != null && existing.targetGoalCents > 0L)
-                String.format(Locale.GERMANY, "%.0f", existing.targetGoalCents / 100.0)
+                Formatters.formatEditableAmount(existing.targetGoalCents, 0)
             else ""
         )
     }
@@ -326,7 +332,7 @@ fun RecurringTransferEditorDialog(
 
     // Helpful default title when creating
     val toAccountName = activeAccounts.firstOrNull { it.uid == toUid }?.title
-    val effectiveTitle = title.ifBlank { toAccountName?.let { "$it Budget" } ?: "Auto-Budget" }
+    val effectiveTitle = title.ifBlank { toAccountName?.let { s(S.AutoBudgetDefaultName, it) } ?: s(S.AutoBudget) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -337,7 +343,7 @@ fun RecurringTransferEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (existing == null) "Neues Auto-Budget" else "Auto-Budget bearbeiten",
+                    text = if (existing == null) s(S.NewAutoBudget) else s(S.EditAutoBudget),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
@@ -346,7 +352,7 @@ fun RecurringTransferEditorDialog(
                         onClick = onDelete,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                     }
                 }
             }
@@ -357,7 +363,7 @@ fun RecurringTransferEditorDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "Verschiebt automatisch Geld von Topf 1 in Topf 2, ohne deine Ausgaben- oder Einkommensstatistik zu verfälschen.",
+                    s(S.AutoBudgetExplainer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -365,14 +371,14 @@ fun RecurringTransferEditorDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Name (z.B. Urlaubs-Budget)") },
+                    label = { Text(s(S.RecurringTransferName)) },
                     placeholder = { Text(effectiveTitle) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Von Topf (Quelle)", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.FromPot), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(activeAccounts) { acc ->
                         FilterChip(
@@ -391,7 +397,7 @@ fun RecurringTransferEditorDialog(
                     }
                 }
 
-                Text("In Topf (Ziel)", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.ToPot), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(activeAccounts) { acc ->
                         FilterChip(
@@ -412,7 +418,7 @@ fun RecurringTransferEditorDialog(
 
                 if (fromUid == toUid) {
                     Text(
-                        "Quelle und Ziel müssen unterschiedliche Konten/Töpfe sein.",
+                        s(S.SamePotError),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -421,20 +427,20 @@ fun RecurringTransferEditorDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Betrag pro Umbuchung (€)") },
+                    label = { Text(s(S.AmountPerTransfer)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Intervall", style = MaterialTheme.typography.labelLarge)
+                Text(s(S.Interval), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(RecurringPeriod.entries) { p ->
                         FilterChip(
                             selected = period == p,
                             onClick = { period = p },
-                            label = { Text(p.labelDe) }
+                            label = { Text(p.localizedLabel()) }
                         )
                     }
                 }
@@ -445,9 +451,9 @@ fun RecurringTransferEditorDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Startdatum / Fälligkeit", style = MaterialTheme.typography.labelLarge)
+                        Text(s(S.StartDateDue), style = MaterialTheme.typography.labelLarge)
                         Text(
-                            startDate.format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)),
+                            startDate.format(java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MMMM d, yyyy" else if (java.util.Locale.getDefault().language == "fr") "d MMMM yyyy" else "d. MMMM yyyy", java.util.Locale.getDefault())),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -456,14 +462,14 @@ fun RecurringTransferEditorDialog(
                     FilledTonalButton(onClick = { showDatePicker = true }) {
                         Icon(Icons.Rounded.CalendarToday, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Ändern", maxLines = 1, softWrap = false)
+                        Text(s(S.Change), maxLines = 1, softWrap = false)
                     }
                 }
 
                 OutlinedTextField(
                     value = goalText,
                     onValueChange = { goalText = it },
-                    label = { Text("Sparziel in € (optional)") },
+                    label = { Text(s(S.SavingsGoalOptional)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),
@@ -476,9 +482,9 @@ fun RecurringTransferEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Automatisch umbuchen", style = MaterialTheme.typography.bodyMedium)
+                        Text(s(S.TransferAutomatically), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Führt fällige Umbuchungen automatisch beim App-Start aus",
+                            s(S.TransferAutomaticallyBody),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -513,10 +519,10 @@ fun RecurringTransferEditorDialog(
                     )
                 },
                 enabled = fromUid.isNotBlank() && toUid.isNotBlank() && fromUid != toUid && amountCents > 0L
-            ) { Text("Speichern") }
+            ) { Text(s(S.Save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 
@@ -534,10 +540,10 @@ fun RecurringTransferEditorDialog(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(s(S.Ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showDatePicker = false }) { Text(s(S.Cancel)) }
             }
         ) {
             DatePicker(state = state)

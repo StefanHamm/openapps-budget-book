@@ -385,6 +385,7 @@ object IconRecommender {
         val rawKeywords = buildList {
             add(entry.label)
             add(entry.key.replace('_', ' '))
+            addAll(de.haushaltsbuch.expressive.i18n.L10n.iconLabelAliases(entry.key))
             keywordsByKey[entry.key]?.let { addAll(it) }
         }
 

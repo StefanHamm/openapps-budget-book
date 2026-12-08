@@ -30,6 +30,12 @@ import de.haushaltsbuch.expressive.ui.components.RecurringTransferEditorDialog
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.roundToLong
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -74,12 +80,12 @@ fun PlanningScreen(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Planung", fontWeight = FontWeight.Bold) },
+                title = { Text(s(S.PlanningTitle), fontWeight = FontWeight.Bold) },
                 actions = {
                     val addLabel = when (tabIndex) {
-                        0 -> "Zahlung"
-                        1 -> "Auto-Budget"
-                        else -> "Erinnerung"
+                        0 -> s(S.AddPayment)
+                        1 -> s(S.AddAutoBudget)
+                        else -> s(S.AddReminder)
                     }
                     Button(
                         onClick = {
@@ -140,7 +146,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
-                        Text("Zahlungen", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(s(S.Payments), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                     ToggleButton(
                         checked = tabIndex == 1,
@@ -151,7 +157,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                         shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
-                        Text("Budgets", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(s(S.Budgets), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                     ToggleButton(
                         checked = tabIndex == 2,
@@ -162,7 +168,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
-                        Text("Erinnerung", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(s(S.ReminderTab), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -186,7 +192,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Monatliche Fixkosten (aktiv)",
+                                    text = s(S.MonthlyFixed),
                                     style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -237,7 +243,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                         onValueChange = { searchQuery = it },
                         placeholder = {
                             Text(
-                                "Zahlungen durchsuchen...",
+                                s(S.SearchPayments),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -300,7 +306,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                                 color = MaterialTheme.colorScheme.primaryContainer
                                             ) {
                                                 Text(
-                                                    text = "Auto",
+                                                    text = s(S.Auto),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     maxLines = 1,
                                                     softWrap = false,
@@ -363,7 +369,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                     }
                                     if (acc != null) {
                                         Text(
-                                            text = "${acc.title} · ${item.period.labelDe}",
+                                            text = "${acc.title} · ${item.period.localizedLabel()}",
                                             style = MaterialTheme.typography.labelSmall,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -380,7 +386,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                     modifier = Modifier.height(34.dp)
                                 ) {
                                     Text(
-                                        "Jetzt buchen",
+                                        s(S.BookNow),
                                         style = MaterialTheme.typography.labelSmall,
                                         maxLines = 1,
                                         softWrap = false
@@ -407,7 +413,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "Automatische Topf-Umbuchungen / Monat",
+                                text = s(S.MonthlyPotMoves),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                             )
@@ -421,7 +427,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = "Interne Umbuchungen zwischen Konten/Töpfen (z.B. Hauptkonto → Urlaubstopf).",
+                                text = s(S.MonthlyPotMovesBody),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                             )
@@ -453,12 +459,12 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    "Noch keine Auto-Budgets eingerichtet",
+                                    s(S.NoAutoBudgets),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    "Tippe oben auf „+ Auto-Budget“, um automatisch Geld von einem Topf in einen anderen zu verschieben.",
+                                    s(S.NoAutoBudgetsBody),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -515,7 +521,7 @@ fun PlanningScreen(viewModel: MainViewModel) {
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    "${rem.period.labelDe} · ${rem.time} Uhr",
+                                    s(S.ClockSuffix, rem.period.localizedLabel(), rem.time),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -610,7 +616,7 @@ private fun RecurringEditorDialog(
     var title by remember { mutableStateOf(item?.title ?: "") }
     var amountText by remember {
         mutableStateOf(
-            if (item != null) String.format(java.util.Locale.GERMANY, "%.2f", item.amountCents / 100.0)
+            if (item != null) Formatters.formatEditableAmount(item.amountCents)
             else ""
         )
     }
@@ -636,7 +642,7 @@ private fun RecurringEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (item == null) "Neue regelmäßige Zahlung" else "Zahlung bearbeiten",
+                    text = if (item == null) s(S.NewRecurring) else s(S.EditRecurring),
                     modifier = Modifier.weight(1f)
                 )
                 if (onDelete != null) {
@@ -644,7 +650,7 @@ private fun RecurringEditorDialog(
                         onClick = onDelete,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                     }
                 }
             }
@@ -661,7 +667,7 @@ private fun RecurringEditorDialog(
                             type = TransactionType.EXPENSE
                             categoryUid = categories.firstOrNull { it.type == TransactionType.EXPENSE }?.uid
                         },
-                        label = { Text("Ausgabe") }
+                        label = { Text(s(S.ExpenseOne)) }
                     )
                     FilterChip(
                         selected = type == TransactionType.INCOME,
@@ -669,13 +675,13 @@ private fun RecurringEditorDialog(
                             type = TransactionType.INCOME
                             categoryUid = categories.firstOrNull { it.type == TransactionType.INCOME }?.uid
                         },
-                        label = { Text("Einnahme") }
+                        label = { Text(s(S.IncomeOne)) }
                     )
                 }
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Bezeichnung") },
+                    label = { Text(s(S.TitleField)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -683,7 +689,7 @@ private fun RecurringEditorDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Betrag (€)") },
+                    label = { Text(s(S.AmountEuro)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),
@@ -694,7 +700,7 @@ private fun RecurringEditorDialog(
                         FilterChip(
                             selected = period == p,
                             onClick = { period = p },
-                            label = { Text(p.labelDe) }
+                            label = { Text(p.localizedLabel()) }
                         )
                     }
                 }
@@ -722,7 +728,7 @@ private fun RecurringEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "Automatisch hinzufügen",
+                        s(S.AddAutomatically),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -754,10 +760,10 @@ private fun RecurringEditorDialog(
                     )
                 },
                 enabled = title.isNotBlank() && cents > 0L
-            ) { Text("Speichern") }
+            ) { Text(s(S.Save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 }
@@ -769,8 +775,10 @@ private fun ReminderEditorDialog(
     onSave: (ReminderItem) -> Unit,
     onDelete: (() -> Unit)?
 ) {
-    var title by remember { mutableStateOf(item?.title ?: "Erinnerung!") }
-    var message by remember { mutableStateOf(item?.message ?: "Vergiss nicht, deine heutigen Ausgaben einzutragen!") }
+    val defaultReminderTitle = s(S.ReminderDefaultTitle)
+    val defaultReminderMessage = s(S.ReminderDefaultMessage)
+    var title by remember { mutableStateOf(item?.title ?: defaultReminderTitle) }
+    var message by remember { mutableStateOf(item?.message ?: defaultReminderMessage) }
     var time by remember { mutableStateOf(item?.time ?: "20:00") }
     var period by remember { mutableStateOf(item?.period ?: RecurringPeriod.DAY) }
 
@@ -783,7 +791,7 @@ private fun ReminderEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (item == null) "Neue Erinnerung" else "Erinnerung bearbeiten",
+                    text = if (item == null) s(S.NewReminder) else s(S.EditReminder),
                     modifier = Modifier.weight(1f)
                 )
                 if (onDelete != null) {
@@ -791,7 +799,7 @@ private fun ReminderEditorDialog(
                         onClick = onDelete,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                     }
                 }
             }
@@ -804,7 +812,7 @@ private fun ReminderEditorDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titel") },
+                    label = { Text(s(S.Name)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -812,14 +820,14 @@ private fun ReminderEditorDialog(
                 OutlinedTextField(
                     value = message,
                     onValueChange = { message = it },
-                    label = { Text("Nachricht") },
+                    label = { Text(s(S.Message)) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = time,
                     onValueChange = { time = it },
-                    label = { Text("Uhrzeit (HH:MM)") },
+                    label = { Text(s(S.TimeField)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -829,7 +837,7 @@ private fun ReminderEditorDialog(
                         FilterChip(
                             selected = period == p,
                             onClick = { period = p },
-                            label = { Text(p.labelDe) }
+                            label = { Text(p.localizedLabel()) }
                         )
                     }
                 }
@@ -851,10 +859,10 @@ private fun ReminderEditorDialog(
                     )
                 },
                 enabled = title.isNotBlank()
-            ) { Text("Speichern") }
+            ) { Text(s(S.Save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(s(S.Cancel)) }
         }
     )
 }

@@ -1,6 +1,8 @@
 package de.haushaltsbuch.expressive.ui.components
 
 import de.haushaltsbuch.expressive.data.PeriodFilter
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -11,7 +13,7 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 object Formatters {
-    private val localeDe = Locale.GERMANY
+    private fun locale(): Locale = Locale.getDefault()
 
     fun currencySymbol(code: String): String = when (code.uppercase()) {
         "EUR" -> "€"
@@ -30,7 +32,11 @@ object Formatters {
         compact: Boolean = true
     ): String {
         val symbol = currencySymbol(currencyCode)
-        val template = if (compact) "####" else "#.###,##"
+        val template = if (compact) "####" else when (locale().language) {
+            "en" -> "#,###.##"
+            "fr" -> "# ###,##"
+            else -> "#.###,##"
+        }
         val out = StringBuilder(template.length + symbol.length + 1)
         val len = HACKY_LETTERS.length
         for (i in template.indices) {
@@ -77,7 +83,7 @@ object Formatters {
         val whole = absCents / 100
         val frac = absCents % 100
 
-        val nf = NumberFormat.getNumberInstance(localeDe).apply {
+        val nf = NumberFormat.getNumberInstance(locale()).apply {
             isGroupingUsed = true
             minimumFractionDigits = if (dropZeroDecimals && frac == 0L) 0 else 2
             maximumFractionDigits = 2
@@ -95,8 +101,8 @@ object Formatters {
         val symbol = currencySymbol(currencyCode)
         val euros = cents / 100.0
         return when {
-            abs(euros) >= 1000 -> String.format(localeDe, "%.1fk %s", euros / 1000.0, symbol)
-            else -> String.format(localeDe, "%.0f %s", euros, symbol)
+            abs(euros) >= 1000 -> String.format(locale(), "%.1fk %s", euros / 1000.0, symbol)
+            else -> String.format(locale(), "%.0f %s", euros, symbol)
         }
     }
 
@@ -131,49 +137,100 @@ object Formatters {
         PeriodFilter.CUSTOM -> anchor
     }
 
+    fun formatEditableAmount(cents: Long, fractionDigits: Int = 2): String {
+        val pattern = if (fractionDigits == 0) "%.0f" else "%.2f"
+        return String.format(locale(), pattern, cents / 100.0)
+    }
+
+    fun formatShortDate(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern(shortMonthPattern(), locale()))
+
+    fun formatMediumDate(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern(mediumDatePattern(), locale()))
+
+    fun formatLongMonth(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern(longMonthPattern(), locale()))
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale()) else it.toString() }
+
     fun formatPeriodLabel(period: PeriodFilter, start: LocalDate, end: LocalDate): String {
+        val loc = locale()
         val nowYear = LocalDate.now().year
         return when (period) {
             PeriodFilter.DAY -> {
                 val today = LocalDate.now()
+                val short = start.format(DateTimeFormatter.ofPattern(shortMonthPattern(), loc))
                 when (start) {
-                    today -> "Heute, ${start.format(DateTimeFormatter.ofPattern("d. MMM", localeDe))}"
-                    today.minusDays(1) -> "Gestern, ${start.format(DateTimeFormatter.ofPattern("d. MMM", localeDe))}"
-                    else -> start.format(DateTimeFormatter.ofPattern("d. MMM yyyy", localeDe))
+                    today -> L10n.get(S.TodayWithDate, short)
+                    today.minusDays(1) -> L10n.get(S.YesterdayWithDate, short)
+                    else -> start.format(DateTimeFormatter.ofPattern(mediumDatePattern(), loc))
                 }
             }
             PeriodFilter.WEEK -> {
-                val fmt = DateTimeFormatter.ofPattern("d. MMM", localeDe)
+                val fmt = DateTimeFormatter.ofPattern(shortMonthPattern(), loc)
                 val suffix = if (start.year != nowYear || end.year != nowYear) " ${end.year}" else ""
                 "${start.format(fmt)} – ${end.format(fmt)}$suffix"
             }
-            PeriodFilter.MONTH -> {
-                start.format(DateTimeFormatter.ofPattern("MMMM yyyy", localeDe))
-                    .replaceFirstChar { it.titlecase(localeDe) }
-            }
+            PeriodFilter.MONTH -> formatLongMonth(start)
             PeriodFilter.YEAR -> start.year.toString()
             PeriodFilter.CUSTOM -> {
-                val fmt = DateTimeFormatter.ofPattern("dd.MM.yy", localeDe)
+                val fmt = DateTimeFormatter.ofPattern(numericDatePattern(), loc)
                 "${start.format(fmt)} – ${end.format(fmt)}"
             }
         }
     }
 
     fun formatTransactionDateHeader(date: LocalDate): String {
+        val loc = locale()
         val today = LocalDate.now()
-        val full = date.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", localeDe))
-            .replaceFirstChar { it.titlecase(localeDe) }
+        val short = date.format(DateTimeFormatter.ofPattern(shortMonthPattern(), loc))
         return when (date) {
-            today -> "Heute · ${date.format(DateTimeFormatter.ofPattern("d. MMM", localeDe))}"
-            today.minusDays(1) -> "Gestern · ${date.format(DateTimeFormatter.ofPattern("d. MMM", localeDe))}"
-            else -> full
+            today -> L10n.get(S.TodayDot, short)
+            today.minusDays(1) -> L10n.get(S.YesterdayDot, short)
+            else -> date.format(DateTimeFormatter.ofPattern(fullDatePattern(), loc))
+                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(loc) else it.toString() }
         }
     }
 
     fun formatRecurringDate(date: LocalDate, time: String): String {
-        val dayShort = date.format(DateTimeFormatter.ofPattern("EE", localeDe)).trimEnd('.')
-        val main = date.format(DateTimeFormatter.ofPattern("d. MMM yyyy", localeDe))
+        val loc = locale()
+        val dayShort = date.format(DateTimeFormatter.ofPattern("EE", loc)).trimEnd('.')
+        val main = date.format(DateTimeFormatter.ofPattern(mediumDatePattern(), loc))
         return "$dayShort, $main · $time"
+    }
+
+    fun relativeDayLabel(date: LocalDate): String {
+        val today = LocalDate.now()
+        return when (date) {
+            today -> L10n.get(S.Today)
+            today.minusDays(1) -> L10n.get(S.Yesterday)
+            else -> date.format(DateTimeFormatter.ofPattern(shortMonthPattern(), locale()))
+        }
+    }
+
+    private fun shortMonthPattern(): String = when (locale().language) {
+        "en" -> "MMM d"
+        "fr" -> "d MMM"
+        else -> "d. MMM"
+    }
+
+    private fun mediumDatePattern(): String = when (locale().language) {
+        "en" -> "MMM d, yyyy"
+        "fr" -> "d MMM yyyy"
+        else -> "d. MMM yyyy"
+    }
+
+    private fun longMonthPattern(): String = "MMMM yyyy"
+
+    private fun fullDatePattern(): String = when (locale().language) {
+        "en" -> "EEEE, MMMM d, yyyy"
+        "fr" -> "EEEE d MMMM yyyy"
+        else -> "EEEE, d. MMMM yyyy"
+    }
+
+    private fun numericDatePattern(): String = when (locale().language) {
+        "en" -> "MM/dd/yy"
+        "fr" -> "dd/MM/yy"
+        else -> "dd.MM.yy"
     }
 
     /**

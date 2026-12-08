@@ -3,6 +3,9 @@ package de.haushaltsbuch.expressive.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import de.haushaltsbuch.expressive.i18n.DefaultCopy
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,6 +57,21 @@ class HaushaltsbuchRepository(private val context: Context) {
         _recurringTransfers.value = loadRecurringTransfers(db)
         _reminders.value = loadReminders(db)
         _settings.value = loadSettings(db)
+    }
+
+    fun localizeStoredDefaults(): Boolean {
+        val db = dbHelper.writableDatabase
+        val changed = try {
+            db.beginTransaction()
+            val updated = DefaultCopy.apply(db)
+            if (updated) db.setTransactionSuccessful()
+            updated
+        } finally {
+            db.endTransaction()
+        }
+        if (changed) reloadAll()
+        ReminderScheduler.ensureChannel(context)
+        return changed
     }
 
     private fun loadAccounts(db: SQLiteDatabase): List<Account> {
@@ -239,7 +257,8 @@ class HaushaltsbuchRepository(private val context: Context) {
             shakeToHideEnabled = map["shakeToHideEnabled"]?.toBooleanStrictOrNull() ?: true,
             privacyScope = map["privacyScope"]?.let { runCatching { PrivacyScope.valueOf(it) }.getOrNull() }
                 ?: PrivacyScope.MAIN_BALANCE,
-            secureScreenInPrivacyMode = map["secureScreenInPrivacyMode"]?.toBooleanStrictOrNull() ?: false
+            secureScreenInPrivacyMode = map["secureScreenInPrivacyMode"]?.toBooleanStrictOrNull() ?: false,
+            language = AppLanguage.fromTag(map["language"])
         )
     }
 
@@ -254,6 +273,7 @@ class HaushaltsbuchRepository(private val context: Context) {
             saveSetting(db, "shakeToHideEnabled", settings.shakeToHideEnabled.toString())
             saveSetting(db, "privacyScope", settings.privacyScope.name)
             saveSetting(db, "secureScreenInPrivacyMode", settings.secureScreenInPrivacyMode.toString())
+            saveSetting(db, "language", settings.language.tag)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -348,7 +368,7 @@ class HaushaltsbuchRepository(private val context: Context) {
                         put("currencyCode", account.currencyCode)
                         put("date", LocalDate.now().toString())
                         put("createdAt", Instant.now().toString())
-                        put("comment", if (exists == null) "Startsaldo" else "Kontostand-Anpassung")
+                        put("comment", if (exists == null) L10n.get(S.OpeningBalanceNote) else L10n.get(S.BalanceAdjustmentNote))
                         put("accountUid", account.uid)
                         putNull("categoryUid")
                     }
@@ -447,7 +467,7 @@ class HaushaltsbuchRepository(private val context: Context) {
                     else -> {
                         val incCat = inc.categoryUid?.let { categoryTitleByUid[it] }?.takeIf { it.isNotBlank() }
                         val expCat = exp.categoryUid?.let { categoryTitleByUid[it] }?.takeIf { it.isNotBlank() }
-                        incCat ?: expCat ?: "Topf-Umbuchung"
+                        incCat ?: expCat ?: L10n.get(S.PotTransferFallback)
                     }
                 }
 
@@ -853,7 +873,7 @@ class HaushaltsbuchRepository(private val context: Context) {
                         put("toAmountCents", rt.amountCents)
                         put("currencyCode", currency)
                         put("date", dueDate.toString())
-                        put("comment", "Auto-Budget: ${rt.title}")
+                        put("comment", L10n.get(S.AutoBudgetComment, rt.title))
                     }
                     db.insert("transfers", null, trCv)
                     lastRan = dueDate

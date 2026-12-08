@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.haushaltsbuch.expressive.data.*
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
 import de.haushaltsbuch.expressive.ui.components.Formatters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
@@ -40,8 +42,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val count = repo.processDueRecurringTransfers()
             if (count > 0) {
                 _snackbarMessage.tryEmit(
-                    if (count == 1) "1 automatisches Auto-Budget umgebucht"
-                    else "$count automatische Auto-Budgets umgebucht"
+                    if (count == 1) L10n.get(S.AutoBudgetsRanOne)
+                    else L10n.get(S.AutoBudgetsRanOther, count)
                 )
             }
         }
@@ -165,18 +167,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (categoryUid != null) tx.categoryUid == categoryUid else tx.categoryUid != null
         }
         val today = LocalDate.now()
-        val localeDe = Locale.GERMANY
+        val locale = Locale.getDefault()
 
         return when (granularity) {
             ChartGranularity.MONTH -> {
-                val monthFmt = DateTimeFormatter.ofPattern("MMM", localeDe)
+                val monthFmt = DateTimeFormatter.ofPattern("MMM", locale)
                 (11 downTo 0).map { offset ->
                     val ym = YearMonth.from(today).minusMonths(offset.toLong())
                     val s = ym.atDay(1)
                     val e = ym.atEndOfMonth()
                     val slice = filtered.filter { !it.date.isBefore(s) && !it.date.isAfter(e) }
                     PeriodChartEntry(
-                        label = s.format(monthFmt).trimEnd('.').replaceFirstChar { it.titlecase(localeDe) },
+                        label = s.format(monthFmt).trimEnd('.').replaceFirstChar { it.titlecase(locale) },
                         subLabel = ym.year.toString(),
                         startDate = s,
                         endDate = e,
@@ -214,7 +216,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             ChartGranularity.WEEK -> {
-                val fmt = DateTimeFormatter.ofPattern("d.M", localeDe)
+                val fmt = DateTimeFormatter.ofPattern(if (locale.language == "en") "M/d" else "d.M", locale)
                 val thisMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                 (9 downTo 0).map { offset ->
                     val s = thisMonday.minusWeeks(offset.toLong())
@@ -222,7 +224,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val slice = filtered.filter { !it.date.isBefore(s) && !it.date.isAfter(e) }
                     PeriodChartEntry(
                         label = s.format(fmt),
-                        subLabel = "KW",
+                        subLabel = L10n.weekSubLabel(),
                         startDate = s,
                         endDate = e,
                         incomeCents = slice.filter { it.type == TransactionType.INCOME }.sumOf { it.amountCents },
@@ -231,8 +233,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             ChartGranularity.DAY -> {
-                val fmt = DateTimeFormatter.ofPattern("d.M", localeDe)
-                val dayFmt = DateTimeFormatter.ofPattern("EE", localeDe)
+                val fmt = DateTimeFormatter.ofPattern(if (locale.language == "en") "M/d" else "d.M", locale)
+                val dayFmt = DateTimeFormatter.ofPattern("EE", locale)
                 (13 downTo 0).map { offset ->
                     val d = today.minusDays(offset.toLong())
                     val slice = filtered.filter { it.date == d }
@@ -397,15 +399,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             cursor = cursor.plusDays(1)
         }
 
-        val labels = mapOf(
-            DayOfWeek.MONDAY to "Mo",
-            DayOfWeek.TUESDAY to "Di",
-            DayOfWeek.WEDNESDAY to "Mi",
-            DayOfWeek.THURSDAY to "Do",
-            DayOfWeek.FRIDAY to "Fr",
-            DayOfWeek.SATURDAY to "Sa",
-            DayOfWeek.SUNDAY to "So"
-        )
+        val labels = DayOfWeek.entries.associateWith { dow ->
+            dow.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault())
+                .trimEnd('.')
+                .ifBlank { dow.name.take(2) }
+        }
 
         val grouped = filtered.groupBy { it.date.dayOfWeek }
         val raw = DayOfWeek.entries.map { dow ->
@@ -639,8 +637,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val count = repo.convertTransactionPairsToTransfers(pairs, catTitles)
             if (count > 0) {
                 _snackbarMessage.tryEmit(
-                    if (count == 1) "1 Buchungspaar in eine echte Umbuchung umgewandelt"
-                    else "$count Buchungspaare in echte Umbuchungen umgewandelt"
+                    if (count == 1) L10n.get(S.PairsConvertedOne)
+                    else L10n.get(S.PairsConvertedOther, count)
                 )
             }
         }
@@ -671,7 +669,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             repo.upsertTransaction(item)
             _snackbarMessage.tryEmit(
-                if (existingUid == null) "Buchung gespeichert" else "Buchung aktualisiert"
+                if (existingUid == null) L10n.get(S.SavedBooking) else L10n.get(S.UpdatedBooking)
             )
         }
     }
@@ -679,7 +677,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteTransaction(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteTransaction(uid)
-            _snackbarMessage.tryEmit("Buchung gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedBooking))
         }
     }
 
@@ -707,7 +705,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 balanceCents = existing?.balanceCents ?: 0L
             )
             repo.upsertAccount(acc, initialBalanceCents = targetBalanceCents)
-            _snackbarMessage.tryEmit("Konto „${acc.title}“ gespeichert")
+            _snackbarMessage.tryEmit(L10n.get(S.SavedAccount, acc.title))
         }
     }
 
@@ -715,7 +713,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteAccount(uid)
             if (_selectedAccountUid.value == uid) _selectedAccountUid.value = null
-            _snackbarMessage.tryEmit("Konto gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedAccount))
         }
     }
 
@@ -740,14 +738,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     comment = comment.trim()
                 )
             )
-            _snackbarMessage.tryEmit("Überweisung ausgeführt")
+            _snackbarMessage.tryEmit(L10n.get(S.TransferDone))
         }
     }
 
     fun deleteTransfer(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteTransfer(uid)
-            _snackbarMessage.tryEmit("Überweisung gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.TransferDeleted))
         }
     }
 
@@ -768,7 +766,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.title.trim().equals(trimmedTitle, ignoreCase = true)
         }
         if (duplicateExists) {
-            _snackbarMessage.tryEmit("Kategorie „$trimmedTitle“ existiert bereits")
+            _snackbarMessage.tryEmit(L10n.get(S.CategoryExistsSnack, trimmedTitle))
             return false
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -785,8 +783,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             val saved = repo.upsertCategory(cat)
             _snackbarMessage.tryEmit(
-                if (saved) "Kategorie „${cat.title}“ gespeichert"
-                else "Kategorie „${cat.title}“ existiert bereits"
+                if (saved) L10n.get(S.SavedCategory, cat.title)
+                else L10n.get(S.CategoryExistsSnack, cat.title)
             )
         }
         return true
@@ -795,7 +793,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteCategory(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteCategory(uid)
-            _snackbarMessage.tryEmit("Kategorie gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedCategory))
         }
     }
 
@@ -803,9 +801,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             val count = repo.deleteUnusedCategories(type)
             val msg = when (count) {
-                0 -> "Keine unbenutzten Kategorien vorhanden"
-                1 -> "1 unbenutzte Kategorie gelöscht"
-                else -> "$count unbenutzte Kategorien gelöscht"
+                0 -> L10n.get(S.NoUnusedCategories)
+                1 -> L10n.get(S.DeletedUnusedOne)
+                else -> L10n.get(S.DeletedUnusedOther, count)
             }
             _snackbarMessage.tryEmit(msg)
         }
@@ -821,7 +819,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (sourceCategoryUid == targetCategoryUid) return
         viewModelScope.launch(Dispatchers.IO) {
             val sourceTitle = categories.value.firstOrNull { it.uid == sourceCategoryUid }?.title
-            val targetTitle = categories.value.firstOrNull { it.uid == targetCategoryUid }?.title ?: "Zielkategorie"
+            val targetTitle = categories.value.firstOrNull { it.uid == targetCategoryUid }?.title ?: L10n.get(S.TargetCategory)
             val result = repo.migrateCategory(
                 sourceCategoryUid = sourceCategoryUid,
                 targetCategoryUid = targetCategoryUid,
@@ -831,26 +829,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             val parts = buildList {
                 if (result.migratedTransactions > 0) {
-                    add(
-                        if (result.migratedTransactions == 1) "1 Buchung"
-                        else "${result.migratedTransactions} Buchungen"
-                    )
+                    add(L10n.qty(result.migratedTransactions, S.BookingCountOne, S.BookingCountOther))
                 }
                 if (result.migratedRecurringPayments > 0) {
-                    add(
-                        if (result.migratedRecurringPayments == 1) "1 regelmäßige Zahlung"
-                        else "${result.migratedRecurringPayments} regelmäßige Zahlungen"
-                    )
+                    add(L10n.qty(result.migratedRecurringPayments, S.RecurringCountOne, S.RecurringCountOther))
                 }
             }
+            val joined = parts.joinToString(L10n.get(S.ListAnd))
             val msg = when {
                 parts.isNotEmpty() && result.deletedSourceCategory && sourceTitle != null ->
-                    "${parts.joinToString(" & ")} nach „$targetTitle“ migriert · „$sourceTitle“ gelöscht"
+                    L10n.get(S.MigratedAndDeleted, joined, targetTitle, sourceTitle)
                 parts.isNotEmpty() ->
-                    "${parts.joinToString(" & ")} nach „$targetTitle“ migriert"
+                    L10n.get(S.MovedTo, joined, targetTitle)
                 result.deletedSourceCategory && sourceTitle != null ->
-                    "Kategorie „$sourceTitle“ gelöscht"
-                else -> "Keine passenden Buchungen zum Migrieren gefunden"
+                    L10n.get(S.DeletedCategoryNamed, sourceTitle)
+                else -> L10n.get(S.NothingToMigrate)
             }
             _snackbarMessage.tryEmit(msg)
         }
@@ -862,12 +855,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         if (transactionUids.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
-            val targetTitle = categories.value.firstOrNull { it.uid == targetCategoryUid }?.title ?: "Zielkategorie"
+            val targetTitle = categories.value.firstOrNull { it.uid == targetCategoryUid }?.title ?: L10n.get(S.TargetCategory)
             val count = repo.reassignTransactionsCategory(transactionUids, targetCategoryUid)
             val msg = when (count) {
-                0 -> "Keine Buchungen geändert"
-                1 -> "1 Buchung nach „$targetTitle“ verschoben"
-                else -> "$count Buchungen nach „$targetTitle“ verschoben"
+                0 -> L10n.get(S.NoneChanged)
+                1 -> L10n.get(S.MovedOne, targetTitle)
+                else -> L10n.get(S.MovedOther, count, targetTitle)
             }
             _snackbarMessage.tryEmit(msg)
         }
@@ -876,7 +869,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveRecurringPayment(item: RecurringPayment) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.upsertRecurringPayment(item)
-            _snackbarMessage.tryEmit("Regelmäßige Zahlung gespeichert")
+            _snackbarMessage.tryEmit(L10n.get(S.SavedRecurring))
         }
     }
 
@@ -889,14 +882,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun executeRecurringNow(item: RecurringPayment) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.executeRecurringNow(item)
-            _snackbarMessage.tryEmit("„${item.title}“ gebucht")
+            _snackbarMessage.tryEmit(L10n.get(S.BookedNamed, item.title))
         }
     }
 
     fun deleteRecurringPayment(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteRecurringPayment(uid)
-            _snackbarMessage.tryEmit("Regelmäßige Zahlung gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedRecurring))
         }
     }
 
@@ -905,8 +898,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.upsertRecurringTransfer(item)
             val ran = repo.processDueRecurringTransfers()
             _snackbarMessage.tryEmit(
-                if (ran > 0) "Auto-Budget „${item.title}“ gespeichert & direkt umgebucht"
-                else "Auto-Budget „${item.title}“ gespeichert"
+                if (ran > 0) L10n.get(S.SavedAutoBudgetRan, item.title)
+                else L10n.get(S.SavedAutoBudget, item.title)
             )
         }
     }
@@ -920,21 +913,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun executeRecurringTransferNow(item: RecurringTransfer) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.executeRecurringTransferNow(item)
-            _snackbarMessage.tryEmit("„${item.title}“ umgebucht")
+            _snackbarMessage.tryEmit(L10n.get(S.TransferredNamed, item.title))
         }
     }
 
     fun deleteRecurringTransfer(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteRecurringTransfer(uid)
-            _snackbarMessage.tryEmit("Auto-Budget gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedAutoBudget))
         }
     }
 
     fun saveReminder(item: ReminderItem) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.upsertReminder(item)
-            _snackbarMessage.tryEmit("Erinnerung gespeichert")
+            _snackbarMessage.tryEmit(L10n.get(S.SavedReminder))
         }
     }
 
@@ -947,7 +940,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteReminder(uid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteReminder(uid)
-            _snackbarMessage.tryEmit("Erinnerung gelöscht")
+            _snackbarMessage.tryEmit(L10n.get(S.DeletedReminder))
         }
     }
 
@@ -966,10 +959,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.updateSettings(next)
         }
         val msg = when {
-            nextHidden && fromShake -> "Privatsphäre-Modus aktiviert (Schütteln)"
-            nextHidden -> "Privatsphäre-Modus aktiviert"
-            fromShake -> "Privatsphäre-Modus deaktiviert (Schütteln)"
-            else -> "Privatsphäre-Modus deaktiviert"
+            nextHidden && fromShake -> L10n.get(S.PrivacyOnShake)
+            nextHidden -> L10n.get(S.PrivacyOnPlain)
+            fromShake -> L10n.get(S.PrivacyOffShake)
+            else -> L10n.get(S.PrivacyOffPlain)
         }
         _snackbarMessage.tryEmit(msg)
     }
@@ -977,7 +970,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun recalculateBalances() {
         viewModelScope.launch(Dispatchers.IO) {
             repo.recalculateBalances()
-            _snackbarMessage.tryEmit("Bilanzen neu berechnet")
+            _snackbarMessage.tryEmit(L10n.get(S.BalancesRecalculated))
         }
     }
 
@@ -985,7 +978,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.clearAllData()
             _selectedAccountUid.value = null
-            _snackbarMessage.tryEmit("Alle Daten zurückgesetzt")
+            _snackbarMessage.tryEmit(L10n.get(S.AllDataReset))
         }
     }
 
@@ -1000,10 +993,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             result.onSuccess { s ->
                 _selectedAccountUid.value = null
                 _snackbarMessage.tryEmit(
-                    "Import erfolgreich: ${s.accounts} Konten, ${s.categories} Kategorien, ${s.transactions} Buchungen, ${s.recurringPayments} Abos"
+                    L10n.get(S.ImportSuccess, s.accounts, s.categories, s.transactions, s.recurringPayments)
                 )
             }.onFailure { err ->
-                _snackbarMessage.tryEmit("Import fehlgeschlagen: ${err.message}")
+                _snackbarMessage.tryEmit(L10n.get(S.ImportFailed, err.message ?: ""))
             }
         }
     }
@@ -1014,16 +1007,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching {
                     getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
                         repo.importMmBackup(stream)
-                    } ?: error("Datei konnte nicht geöffnet werden")
+                    } ?: error(L10n.get(S.ErrorOpenFile))
                 }
             }
             result.onSuccess { s ->
                 _selectedAccountUid.value = null
                 _snackbarMessage.tryEmit(
-                    "Import erfolgreich: ${s.accounts} Konten, ${s.categories} Kategorien, ${s.transactions} Buchungen, ${s.recurringPayments} Abos"
+                    L10n.get(S.ImportSuccess, s.accounts, s.categories, s.transactions, s.recurringPayments)
                 )
             }.onFailure { err ->
-                _snackbarMessage.tryEmit("Import fehlgeschlagen: ${err.message}")
+                _snackbarMessage.tryEmit(L10n.get(S.ImportFailed, err.message ?: ""))
             }
         }
     }
@@ -1034,14 +1027,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching {
                     getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
                         repo.importJsonBackup(stream)
-                    } ?: error("Datei konnte nicht geöffnet werden")
+                    } ?: error(L10n.get(S.ErrorOpenFile))
                 }
             }
             result.onSuccess { s ->
                 _selectedAccountUid.value = null
-                _snackbarMessage.tryEmit("JSON wiederhergestellt: ${s.transactions} Buchungen")
+                _snackbarMessage.tryEmit(L10n.get(S.JsonRestored, s.transactions))
             }.onFailure { err ->
-                _snackbarMessage.tryEmit("Wiederherstellung fehlgeschlagen: ${err.message}")
+                _snackbarMessage.tryEmit(L10n.get(S.RestoreFailed, err.message ?: ""))
             }
         }
     }
@@ -1052,13 +1045,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching {
                     getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
                         repo.exportJsonBackup(out)
-                    } ?: error("Speicherort konnte nicht geöffnet werden")
+                    } ?: error(L10n.get(S.ErrorOpenDestination))
                 }
             }
             result.onSuccess {
-                _snackbarMessage.tryEmit("JSON-Sicherheitskopie gespeichert")
+                _snackbarMessage.tryEmit(L10n.get(S.JsonSaved))
             }.onFailure { err ->
-                _snackbarMessage.tryEmit("Export fehlgeschlagen: ${err.message}")
+                _snackbarMessage.tryEmit(L10n.get(S.ExportFailed, err.message ?: ""))
             }
         }
     }
@@ -1069,14 +1062,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching {
                     getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
                         repo.exportCsv(out)
-                    } ?: error("Speicherort konnte nicht geöffnet werden")
+                    } ?: error(L10n.get(S.ErrorOpenDestination))
                 }
             }
             result.onSuccess {
-                _snackbarMessage.tryEmit("CSV-Export gespeichert")
+                _snackbarMessage.tryEmit(L10n.get(S.CsvSaved))
             }.onFailure { err ->
-                _snackbarMessage.tryEmit("CSV-Export fehlgeschlagen: ${err.message}")
+                _snackbarMessage.tryEmit(L10n.get(S.CsvFailed, err.message ?: ""))
             }
+        }
+    }
+
+    suspend fun localizeStoredDefaults() {
+        withContext(Dispatchers.IO) {
+            repo.localizeStoredDefaults()
         }
     }
 }

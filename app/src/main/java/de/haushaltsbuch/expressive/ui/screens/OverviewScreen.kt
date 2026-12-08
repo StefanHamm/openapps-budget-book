@@ -26,6 +26,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.haushaltsbuch.expressive.data.*
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 import de.haushaltsbuch.expressive.ui.MainViewModel
 import de.haushaltsbuch.expressive.ui.components.ExpressiveCategoryBadge
 import de.haushaltsbuch.expressive.ui.components.ExpressiveDonutChart
@@ -114,7 +118,7 @@ fun OverviewScreen(
                         ) {
                             Icon(
                                 Icons.Rounded.Tune,
-                                contentDescription = "Einstellungen",
+                                contentDescription = s(S.OverviewSettings),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(21.dp)
                             )
@@ -136,7 +140,7 @@ fun OverviewScreen(
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                 )
                                 Text(
-                                    text = activeAccount?.title ?: "Gesamt",
+                                    text = activeAccount?.title ?: s(S.Total),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -158,7 +162,7 @@ fun OverviewScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Column {
-                                            Text("Gesamt", fontWeight = FontWeight.Bold)
+                                            Text(s(S.Total), fontWeight = FontWeight.Bold)
                                             PrivacyMoneyText(
                                                 cents = viewModel.computeTotalBalanceCents(null),
                                                 currencyCode = settings.currencyCode,
@@ -192,7 +196,7 @@ fun OverviewScreen(
                                                         Spacer(Modifier.width(6.dp))
                                                         Icon(
                                                             Icons.Rounded.Savings,
-                                                            contentDescription = "Topf",
+                                                            contentDescription = s(S.Pot),
                                                             modifier = Modifier.size(14.dp),
                                                             tint = MaterialTheme.colorScheme.primary
                                                         )
@@ -200,7 +204,7 @@ fun OverviewScreen(
                                                         Spacer(Modifier.width(6.dp))
                                                         Icon(
                                                             Icons.Rounded.VisibilityOff,
-                                                            contentDescription = "Ausgenommen",
+                                                            contentDescription = s(S.Excluded),
                                                             modifier = Modifier.size(14.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -261,7 +265,7 @@ fun OverviewScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (settings.hideBalances) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = if (settings.hideBalances) "Privatsphäre-Modus aus" else "Privatsphäre-Modus an",
+                                        contentDescription = if (settings.hideBalances) s(S.PrivacyOff) else s(S.PrivacyOn),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -273,7 +277,7 @@ fun OverviewScreen(
                             ) {
                                 Icon(
                                     Icons.Rounded.ReceiptLong,
-                                    contentDescription = "Verlauf",
+                                    contentDescription = s(S.History),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(21.dp)
                                 )
@@ -325,7 +329,7 @@ fun OverviewScreen(
                                         hideBalances = settings.hideAccountBalances,
                                         compactMask = true,
                                         scrambleSeed = 203,
-                                        prefix = "Inkl. Töpfe: ",
+                                        prefix = s(S.IncludingPots),
                                         style = MaterialTheme.typography.labelSmall,
                                         maxLines = 1,
                                         softWrap = false,
@@ -364,7 +368,7 @@ fun OverviewScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(5.dp))
-                            Text("Ausgaben", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(s(S.Expenses), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
 
                         ToggleButton(
@@ -388,7 +392,7 @@ fun OverviewScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(5.dp))
-                            Text("Einkommen", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(s(S.Income), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -438,7 +442,7 @@ fun OverviewScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = period.labelDe,
+                                    text = period.localizedLabel(),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1,
@@ -465,7 +469,7 @@ fun OverviewScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                                contentDescription = "Vorheriger Zeitraum"
+                                contentDescription = s(S.PreviousPeriod)
                             )
                         }
 
@@ -502,7 +506,7 @@ fun OverviewScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                contentDescription = "Nächster Zeitraum",
+                                contentDescription = s(S.NextPeriod),
                                 tint = if (canStepForward) MaterialTheme.colorScheme.onSurface
                                 else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
                             )
@@ -538,7 +542,7 @@ fun OverviewScreen(
                         ) {
                             Icon(
                                 Icons.Rounded.Add,
-                                contentDescription = "Neue Buchung",
+                                contentDescription = s(S.NewBooking),
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -547,7 +551,6 @@ fun OverviewScreen(
             }
         }
 
-        // First-time helpful import card if no transactions yet
         if (transactions.isEmpty()) {
             item {
                 Card(
@@ -574,12 +577,12 @@ fun OverviewScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Original-Daten übernehmen",
+                                text = s(S.ImportOriginalTitle),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = "Importiere deine Haushaltsbuch-Datei (.mmbackup) aus Downloads mit allen Konten, Kategorien & Buchungen.",
+                                text = s(S.ImportOriginalBody),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
@@ -590,7 +593,7 @@ fun OverviewScreen(
                             ) {
                                 Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(".mmbackup importieren")
+                                Text(s(S.ImportMm))
                             }
                         }
                     }
@@ -625,14 +628,14 @@ fun OverviewScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = if (selectedType == TransactionType.EXPENSE)
-                                "Keine Ausgaben in diesem Zeitraum"
-                            else "Keine Einnahmen in diesem Zeitraum",
+                                s(S.NoExpensesPeriod)
+                            else s(S.NoIncomePeriod),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Tippe auf +, um eine Buchung hinzuzufügen, oder wechsle den Zeitraum.",
+                            text = s(S.EmptyPeriodHint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -686,7 +689,7 @@ fun OverviewScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${item.transactionCount} ${if (item.transactionCount == 1) "Buchung" else "Buchungen"}",
+                                text = qty(item.transactionCount, S.BookingCountOne, S.BookingCountOther),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -746,7 +749,7 @@ fun OverviewScreen(
                             hideBalances = settings.hideAllAmounts,
                             compactMask = true,
                             scrambleSeed = item.category.uid.hashCode() xor 0x55AA,
-                            prefix = "Budget: ",
+                            prefix = s(S.BudgetPrefix),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (overBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -775,10 +778,10 @@ fun OverviewScreen(
                         }
                         showDateRangePicker = false
                     }
-                ) { Text("Übernehmen") }
+                ) { Text(s(S.Apply)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDateRangePicker = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showDateRangePicker = false }) { Text(s(S.Cancel)) }
             }
         ) {
             DateRangePicker(state = state, modifier = Modifier.height(460.dp))

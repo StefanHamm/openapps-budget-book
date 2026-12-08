@@ -35,6 +35,12 @@ import de.haushaltsbuch.expressive.ui.components.ExpressiveCategoryBadge
 import de.haushaltsbuch.expressive.ui.components.PrivacyMoneyText
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import de.haushaltsbuch.expressive.i18n.L10n
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.iconText
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.qty
+import de.haushaltsbuch.expressive.i18n.s
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -173,7 +179,7 @@ fun CategoryMigrationSheet(
         sourceCategory.uid != targetCategory.uid &&
         (effectiveTxCount > 0 || effectiveRecurringCount > 0)
 
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY) }
+    val dateFormatter = remember(java.util.Locale.getDefault().language) { java.time.format.DateTimeFormatter.ofPattern(if (java.util.Locale.getDefault().language == "en") "MM/dd/yyyy" else "dd.MM.yyyy", java.util.Locale.getDefault()) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -197,18 +203,18 @@ fun CategoryMigrationSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Kategorie migrieren",
+                        text = s(S.MigrateTitle),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Bestehende Buchungen einer anderen Kategorie zuordnen",
+                        text = s(S.MigrateSubtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Schließen")
+                    Icon(Icons.Rounded.Close, contentDescription = s(S.Close))
                 }
             }
 
@@ -227,7 +233,7 @@ fun CategoryMigrationSheet(
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) {
-                        Text("Ausgaben", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(s(S.Expenses), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                     ToggleButton(
                         checked = selectedType == TransactionType.INCOME,
@@ -238,7 +244,7 @@ fun CategoryMigrationSheet(
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) {
-                        Text("Einkommen", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(s(S.Income), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -263,12 +269,12 @@ fun CategoryMigrationSheet(
                             modifier = Modifier.size(32.dp)
                         )
                         Text(
-                            text = "Keine verwendeten Kategorien vorhanden",
+                            text = s(S.NoUsedCategories),
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "Für ${if (selectedType == TransactionType.EXPENSE) "Ausgaben" else "Einkommen"} gibt es aktuell keine Kategorien mit bestehenden Buchungen.",
+                            text = s(S.NoUsedCategoriesBody, if (selectedType == TransactionType.EXPENSE) s(S.Expenses) else s(S.Income)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -296,7 +302,7 @@ fun CategoryMigrationSheet(
                     item(key = "source_picker") {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "Von Kategorie",
+                                text = s(S.FromCategory),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -319,7 +325,7 @@ fun CategoryMigrationSheet(
                     item(key = "target_picker") {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "Nach Kategorie",
+                                text = s(S.ToCategory),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -330,7 +336,7 @@ fun CategoryMigrationSheet(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "Lege zuerst eine weitere Kategorie desselben Typs an, um Buchungen zu migrieren.",
+                                        text = s(S.NeedAnotherCategory),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(14.dp)
@@ -358,7 +364,7 @@ fun CategoryMigrationSheet(
                         item(key = "scope_selector") {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "Buchungen",
+                                    text = s(S.Bookings),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -376,7 +382,7 @@ fun CategoryMigrationSheet(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                     ) {
                                         Text(
-                                            text = "Alle (${sourceTransactions.size})",
+                                            text = s(S.AllCount, sourceTransactions.size),
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false
@@ -399,7 +405,7 @@ fun CategoryMigrationSheet(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                     ) {
                                         Text(
-                                            text = "Auswählen (${selectedTxUids.size}/${sourceTransactions.size})",
+                                            text = s(S.PickCount, selectedTxUids.size, sourceTransactions.size),
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false
@@ -419,7 +425,7 @@ fun CategoryMigrationSheet(
                                                 onValueChange = { txSearchQuery = it },
                                                 placeholder = {
                                                     Text(
-                                                        "Notiz, Konto, Datum...",
+                                                        s(S.SearchMigration),
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
@@ -436,7 +442,7 @@ fun CategoryMigrationSheet(
                                                         IconButton(onClick = { txSearchQuery = "" }) {
                                                             Icon(
                                                                 Icons.Rounded.Close,
-                                                                contentDescription = "Leeren",
+                                                                contentDescription = s(S.Clear),
                                                                 modifier = Modifier.size(18.dp)
                                                             )
                                                         }
@@ -453,7 +459,7 @@ fun CategoryMigrationSheet(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "${visibleSourceTransactions.size} sichtbar · ${selectedTxUids.size} ausgewählt",
+                                                text = s(S.NoneVisible, visibleSourceTransactions.size, selectedTxUids.size),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -464,7 +470,7 @@ fun CategoryMigrationSheet(
                                                     },
                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                                 ) {
-                                                    Text("Alle", style = MaterialTheme.typography.labelMedium)
+                                                    Text(s(S.All), style = MaterialTheme.typography.labelMedium)
                                                 }
                                                 TextButton(
                                                     onClick = {
@@ -473,7 +479,7 @@ fun CategoryMigrationSheet(
                                                     },
                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                                 ) {
-                                                    Text("Keine", style = MaterialTheme.typography.labelMedium)
+                                                    Text(s(S.None), style = MaterialTheme.typography.labelMedium)
                                                 }
                                             }
                                         }
@@ -486,7 +492,7 @@ fun CategoryMigrationSheet(
                             if (visibleSourceTransactions.isEmpty()) {
                                 item(key = "no_matching_tx") {
                                     Text(
-                                        text = "Keine Buchungen für „$txSearchQuery“ gefunden.",
+                                        text = s(S.NoBookingsForQuery, txSearchQuery),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
@@ -495,7 +501,7 @@ fun CategoryMigrationSheet(
                             } else {
                                 items(visibleSourceTransactions, key = { "mig_tx_${it.uid}" }) { tx ->
                                     val checked = tx.uid in selectedTxUids
-                                    val accTitle = accMap[tx.accountUid]?.title ?: "Konto"
+                                    val accTitle = accMap[tx.accountUid]?.title ?: s(S.AccountFallback)
                                     val signed = if (tx.type == TransactionType.INCOME) tx.amountCents else -tx.amountCents
                                     Surface(
                                         onClick = {
@@ -593,11 +599,11 @@ fun CategoryMigrationSheet(
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "Regelmäßige Zahlungen umstellen ($sourceRecurringCount)",
+                                                    text = s(S.MoveRecurring, sourceRecurringCount),
                                                     style = MaterialTheme.typography.titleSmall
                                                 )
                                                 Text(
-                                                    text = "Auch bestehende Daueraufträge & Abos auf die Zielkategorie ändern",
+                                                    text = s(S.MoveRecurringBody),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -622,7 +628,7 @@ fun CategoryMigrationSheet(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Quellkategorie danach löschen",
+                                                text = s(S.DeleteSourceAfter),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = if (canDeleteSource) {
                                                     MaterialTheme.colorScheme.onSurface
@@ -634,7 +640,7 @@ fun CategoryMigrationSheet(
                                                 text = if (canDeleteSource) {
                                                     "„${sourceCategory.title}“ nach dem Umzug entfernen"
                                                 } else {
-                                                    "Nur möglich, wenn alle Buchungen & Abos migriert werden"
+                                                    s(S.DeleteSourceHint)
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -683,7 +689,7 @@ fun CategoryMigrationSheet(
                     Icon(Icons.Rounded.SwapHoriz, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (deleteSource && canDeleteSource) "Migrieren & löschen" else "Jetzt migrieren",
+                        text = if (deleteSource && canDeleteSource) s(S.MigrateAndDelete) else s(S.MigrateNow),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -741,7 +747,7 @@ private fun MigrationMappingCard(
                     } else {
                         PlaceholderCategoryCircle()
                         Text(
-                            text = "Quelle wählen",
+                            text = s(S.ChooseSource),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -788,7 +794,7 @@ private fun MigrationMappingCard(
                     } else {
                         PlaceholderCategoryCircle()
                         Text(
-                            text = "Ziel wählen",
+                            text = s(S.ChooseTarget),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -800,7 +806,7 @@ private fun MigrationMappingCard(
                 val summary = buildList {
                     if (txCount > 0) add(if (txCount == 1) "1 Buchung" else "$txCount Buchungen")
                     if (recurringCount > 0) add(if (recurringCount == 1) "1 Abo" else "$recurringCount Abos")
-                }.joinToString(" · ").ifEmpty { "Keine Einträge ausgewählt" }
+                }.joinToString(" · ").ifEmpty { s(S.NothingSelected) }
 
                 Surface(
                     shape = CircleShape,
@@ -968,28 +974,24 @@ fun BulkCategoryAssignSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Zielkategorie wählen",
+                        text = s(S.ChooseTargetCategory),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (selectedCount == 1) {
-                            "1 ausgewählte Buchung verschieben"
-                        } else {
-                            "$selectedCount ausgewählte Buchungen verschieben"
-                        },
+                        text = qty(selectedCount, S.MoveSelectedOne, S.MoveSelectedOther),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Schließen")
+                    Icon(Icons.Rounded.Close, contentDescription = s(S.Close))
                 }
             }
 
             if (availableCategories.isEmpty()) {
                 Text(
-                    text = "Keine passenden Kategorien vorhanden.",
+                    text = s(S.NoMatchingCategories),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1020,7 +1022,7 @@ fun BulkCategoryAssignSheet(
                 Icon(Icons.Rounded.SwapHoriz, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Kategorie zuweisen",
+                    text = s(S.AssignCategory),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

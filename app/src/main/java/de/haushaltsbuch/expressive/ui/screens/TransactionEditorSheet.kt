@@ -37,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import de.haushaltsbuch.expressive.data.*
+import de.haushaltsbuch.expressive.i18n.S
+import de.haushaltsbuch.expressive.i18n.localizedLabel
+import de.haushaltsbuch.expressive.i18n.s
 import de.haushaltsbuch.expressive.ui.components.CalculatorKeypad
 import de.haushaltsbuch.expressive.ui.components.ExpressiveCategoryBadge
 import de.haushaltsbuch.expressive.ui.components.Formatters
@@ -227,7 +230,7 @@ fun TransactionEditorSheet(
                         evaluatedCents = evaluatedCents,
                         currencyCode = currencyCode,
                         bestMatchedCategory = bestMatchedCategory,
-                        matchReason = matchResult.reasonLabel,
+                        matchReason = matchResult.reason,
                         onTypeChange = { nextType ->
                             if (type != nextType) {
                                 type = nextType
@@ -261,7 +264,7 @@ fun TransactionEditorSheet(
                         stableSeedByUid = stableSeedByUid,
                         selectedCategoryUid = selectedCategoryUid,
                         bestMatchedCategory = bestMatchedCategory,
-                        matchReason = matchResult.reasonLabel,
+                        matchReason = matchResult.reason,
                         topSuggestedUids = topSuggestedUids.toSet(),
                         categoryManuallySelected = categoryManuallySelected,
                         onBackToAmount = { step = BookingStep.AMOUNT },
@@ -318,10 +321,10 @@ fun TransactionEditorSheet(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(s(S.Ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showDatePicker = false }) { Text(s(S.Cancel)) }
             }
         ) {
             DatePicker(state = pickerState)
@@ -338,7 +341,7 @@ private fun AmountStepContent(
     evaluatedCents: Long,
     currencyCode: String,
     bestMatchedCategory: Category?,
-    matchReason: String?,
+    matchReason: MatchReason?,
     onTypeChange: (TransactionType) -> Unit,
     onExpressionChange: (String) -> Unit,
     onEvaluate: () -> Unit,
@@ -370,12 +373,12 @@ private fun AmountStepContent(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Zurück"
+                            contentDescription = s(S.Back)
                         )
                     }
                 }
                 Text(
-                    text = if (isNewBooking) "Neue Buchung" else "Betrag ändern",
+                    text = if (isNewBooking) s(S.NewBookingTitle) else s(S.EditAmount),
                     style = MaterialTheme.typography.titleLarge
                 )
             }
@@ -399,7 +402,7 @@ private fun AmountStepContent(
                 shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
             ) {
-                Text("Ausgaben", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text(s(S.Expenses), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
             ToggleButton(
                 checked = type == TransactionType.INCOME,
@@ -410,7 +413,7 @@ private fun AmountStepContent(
                 shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
             ) {
-                Text("Einkommen", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text(s(S.Income), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
 
@@ -479,8 +482,7 @@ private fun AmountStepContent(
                         )
                         Text(
                             text = buildString {
-                                append("Vorschlag: ")
-                                append(bestMatchedCategory.title)
+                                append(s(S.SuggestionPrefix, bestMatchedCategory.title))
                                 if (!matchReason.isNullOrBlank()) {
                                     append(" · ")
                                     append(matchReason)
@@ -508,10 +510,10 @@ private fun AmountStepContent(
                     )
                     Text(
                         text = if (isNewBooking) {
-                            if (evaluatedCents == 0L) "Betrag eingeben – Kategorie wird passend vorausgewählt"
-                            else "Weiter zur Kategorie-Auswahl"
+                            if (evaluatedCents == 0L) s(S.EnterAmountHint)
+                            else s(S.ContinueToCategory)
                         } else {
-                            "Neuen Betrag eingeben und übernehmen"
+                            s(S.EnterNewAmount)
                         },
                         style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
@@ -542,7 +544,7 @@ private fun AmountStepContent(
         ) {
             if (isNewBooking) {
                 Text(
-                    text = "Kategorie wählen",
+                    text = s(S.ChooseCategory),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(Modifier.width(8.dp))
@@ -551,7 +553,7 @@ private fun AmountStepContent(
                 Icon(Icons.Rounded.Check, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Betrag übernehmen",
+                    text = s(S.ApplyAmount),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -573,7 +575,7 @@ private fun DetailsStepContent(
     stableSeedByUid: Map<String, Int>,
     selectedCategoryUid: String?,
     bestMatchedCategory: Category?,
-    matchReason: String?,
+    matchReason: MatchReason?,
     topSuggestedUids: Set<String>,
     categoryManuallySelected: Boolean,
     onBackToAmount: () -> Unit,
@@ -602,14 +604,7 @@ private fun DetailsStepContent(
         }
     }
 
-    val dateLabel = remember(date) {
-        val today = LocalDate.now()
-        when (date) {
-            today -> "Heute"
-            today.minusDays(1) -> "Gestern"
-            else -> date.format(DateTimeFormatter.ofPattern("d. MMM", Locale.GERMANY))
-        }
-    }
+    val dateLabel = Formatters.relativeDayLabel(date)
 
     Column(
         modifier = Modifier
@@ -635,12 +630,12 @@ private fun DetailsStepContent(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Betrag ändern"
+                            contentDescription = s(S.EditAmountCd)
                         )
                     }
                 }
                 Text(
-                    text = if (isNewBooking) "Kategorie wählen" else "Buchung bearbeiten",
+                    text = if (isNewBooking) s(S.ChooseCategory) else s(S.EditBooking),
                     style = MaterialTheme.typography.titleLarge
                 )
             }
@@ -652,7 +647,7 @@ private fun DetailsStepContent(
                     onClick = onDelete,
                     colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Löschen")
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s(S.Delete))
                 }
             }
         }
@@ -711,7 +706,7 @@ private fun DetailsStepContent(
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
-                                        text = if (type == TransactionType.EXPENSE) "Ausgabe" else "Einnahme",
+                                        text = if (type == TransactionType.EXPENSE) s(S.ExpenseOne) else s(S.IncomeOne),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -779,7 +774,7 @@ private fun DetailsStepContent(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "Betrag",
+                                text = s(S.AmountWord),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -796,7 +791,7 @@ private fun DetailsStepContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Kategorie",
+                    text = s(S.Category),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -819,7 +814,7 @@ private fun DetailsStepContent(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = if (!matchReason.isNullOrBlank()) "Auto · $matchReason" else "Auto",
+                                    text = if (matchReason != null) s(S.AutoWithLabel, matchReason.localizedLabel()) else s(S.Auto),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -848,7 +843,7 @@ private fun DetailsStepContent(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "Vorschlag: ${bestMatchedCategory.title}",
+                                    text = s(S.SuggestionPrefix, bestMatchedCategory.title),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -1011,7 +1006,7 @@ private fun DetailsStepContent(
                 onValueChange = onCommentChange,
                 placeholder = {
                     Text(
-                        "Notiz hinzufügen...",
+                        s(S.AddNote),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1041,7 +1036,7 @@ private fun DetailsStepContent(
             Icon(Icons.Rounded.Check, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(
-                text = if (isNewBooking) "Buchung speichern" else "Änderungen speichern",
+                text = if (isNewBooking) s(S.SaveBooking) else s(S.SaveChanges),
                 style = MaterialTheme.typography.titleMedium
             )
         }
