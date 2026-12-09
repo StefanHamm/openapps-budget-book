@@ -70,17 +70,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            LaunchedEffect(Unit) {
-                val importName = intent?.getStringExtra("import_file")
-                if (!importName.isNullOrBlank()) {
-                    val file = java.io.File(getExternalFilesDir(null), importName)
-                    if (file.exists()) {
-                        viewModel.importMmBackupFile(file)
-                    }
-                    intent?.removeExtra("import_file")
-                }
-            }
-
             DisposableEffect(settings.hideBalances, settings.secureScreenInPrivacyMode) {
                 if (settings.hideBalances && settings.secureScreenInPrivacyMode) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -148,11 +137,6 @@ private fun HaushaltsbuchApp(viewModel: MainViewModel) {
     }
 
     // SAF File Launchers
-    val importMmLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) viewModel.importMmBackupUri(uri)
-    }
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -206,7 +190,6 @@ private fun HaushaltsbuchApp(viewModel: MainViewModel) {
                     SettingsScreen(
                         viewModel = viewModel,
                         onBack = { showSettings = false },
-                        onImportMmBackup = { importMmLauncher.launch(arrayOf("*/*")) },
                         onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                         onExportJson = {
                             exportJsonLauncher.launch("Haushaltsbuch_Backup_${LocalDate.now()}.json")
@@ -245,8 +228,7 @@ private fun HaushaltsbuchApp(viewModel: MainViewModel) {
                                     editingTx = null
                                     editorInitialType = type
                                     showTxEditor = true
-                                },
-                                onRequestImportMmBackup = { importMmLauncher.launch(arrayOf("*/*")) }
+                                }
                             )
                             MainDestination.ACCOUNTS -> AccountsScreen(viewModel = viewModel)
                             MainDestination.CHARTS -> ChartsScreen(viewModel = viewModel)

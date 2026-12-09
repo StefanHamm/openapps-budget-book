@@ -375,8 +375,8 @@ fun TransactionHistoryScreen(
                     }
                 }
                 if (filterCategoryUid != null) {
-                    val catName = catMap[filterCategoryUid]?.title ?: s(S.Category)
                     item {
+                        val catName = catMap[filterCategoryUid]?.title ?: s(S.Category)
                         InputChip(
                             selected = true,
                             onClick = { filterCategoryUid = null },

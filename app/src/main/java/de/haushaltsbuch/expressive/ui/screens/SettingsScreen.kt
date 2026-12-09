@@ -31,7 +31,6 @@ import de.haushaltsbuch.expressive.ui.components.PrivacyMoneyText
 fun SettingsScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit,
-    onImportMmBackup: () -> Unit,
     onImportJson: () -> Unit,
     onExportJson: () -> Unit,
     onExportCsv: () -> Unit
@@ -338,13 +337,6 @@ fun SettingsScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                 ) {
                     Column(modifier = Modifier.padding(vertical = 6.dp)) {
-                        SettingsActionRow(
-                            icon = Icons.Rounded.UploadFile,
-                            title = s(S.ImportBackup),
-                            subtitle = s(S.ImportBackupBody),
-                            onClick = onImportMmBackup
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsActionRow(
                             icon = Icons.Rounded.Backup,
                             title = s(S.ExportJson),

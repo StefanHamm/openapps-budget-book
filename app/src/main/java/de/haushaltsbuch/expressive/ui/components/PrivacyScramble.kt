@@ -1,5 +1,6 @@
 package de.haushaltsbuch.expressive.ui.components
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +42,8 @@ fun PrivacyMoneyText(
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
-    style: TextStyle = LocalTextStyle.current
+    style: TextStyle = LocalTextStyle.current,
+    autoSize: TextAutoSize? = null
 ) {
     val sessionSeed = if (hideBalances) LocalPrivacyScrambleSeed.current else 0L
     val formatted = Formatters.formatMoney(
@@ -72,6 +74,7 @@ fun PrivacyMoneyText(
         overflow = overflow,
         softWrap = softWrap,
         maxLines = maxLines,
-        style = effectiveStyle
+        style = effectiveStyle,
+        autoSize = autoSize
     )
 }

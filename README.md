@@ -1,19 +1,31 @@
 # Haushaltsbuch
 
-A private household ledger for Android. Accounts, spending, and savings stay in a database on the phone.
-
-The screenshots use fictional sample data.
+A private household ledger for Android. Accounts, spending, and savings stay in a local database on your phone.
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" width="220" alt="December overview with spending donut and category budgets" />
-  <img src="docs/screenshots/accounts.png" width="220" alt="Accounts, cash, savings, and a vacation pot" />
-  <img src="docs/screenshots/charts.png" width="220" alt="Monthly income, expenses, and savings rate" />
+  <img src="docs/screenshots/showcase.png" alt="Haushaltsbuch overview, accounts, charts, and categories" width="100%" />
 </p>
-<p align="center">
-  <img src="docs/screenshots/categories.png" width="220" alt="Expense categories with monthly budgets" />
-  <img src="docs/screenshots/planning.png" width="220" alt="Recurring payments and upcoming bills" />
-  <img src="docs/screenshots/history.png" width="220" alt="Transaction history grouped by day" />
-</p>
+
+<details>
+<summary>More screens (Planning &amp; History)</summary>
+<br />
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/planning.png" width="240" alt="Recurring payments and upcoming bills" /></td>
+    <td align="center"><img src="docs/screenshots/history.png" width="240" alt="Transaction history grouped by day" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Planning &amp; recurring bills</sub></td>
+    <td align="center"><sub>Transaction history</sub></td>
+  </tr>
+</table>
+</details>
+
+<sub>Screenshots use fictional sample data. A fresh install starts with an empty ledger.</sub>
+
+## Download
+
+Grab the latest signed APK from the [GitHub Releases](https://github.com/StefanHamm/openapps-budget-book/releases/latest) page (Android 8.0 or newer).
 
 ## Features
 
@@ -23,17 +35,13 @@ The screenshots use fictional sample data.
 - **Categories.** Each category has an icon, a color, and an optional monthly limit. Unused categories can be removed, and bookings can be moved from one category to another.
 - **Planning.** Recurring income and bills, automatic pot transfers, and reminders.
 - **Privacy.** Hide the balance, or hide every amount, with a tap or a shake. While privacy mode is on, screenshots and the app switcher can be blocked.
-- **Backup.** Import a Money Manager `.mmbackup` file, save or restore a JSON backup, or export bookings as CSV.
+- **Backup.** Save or restore a full JSON backup, or export bookings as CSV.
 
 The interface is available in German, English, and French. It follows the phone language, or you can pick one in settings. The app uses a forest palette, with an optional Material You theme taken from the wallpaper, in light, dark, or system mode.
 
-## Requirements
+## Build from source
 
-- Android 8.0 or newer
-- JDK 17
-- Android SDK
-
-## Build and run
+Requirements: Android 8.0+, JDK 17, Android SDK.
 
 `deploy.ps1` builds the debug APK, installs it on a connected device, and opens the app:
 
@@ -41,10 +49,10 @@ The interface is available in German, English, and French. It follows the phone 
 .\deploy.ps1
 ```
 
-To build without installing:
+To build a release APK:
 
 ```powershell
-gradle :app:assembleDebug
+gradle :app:assembleRelease
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The application id is `de.haushaltsbuch.expressive`.
+The release APK is written to `app/build/outputs/apk/release/app-release.apk`. The application id is `de.haushaltsbuch.expressive`.

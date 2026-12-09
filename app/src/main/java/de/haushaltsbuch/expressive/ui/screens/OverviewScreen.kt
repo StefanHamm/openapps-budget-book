@@ -45,8 +45,7 @@ fun OverviewScreen(
     viewModel: MainViewModel,
     onOpenHistory: (categoryUid: String?) -> Unit,
     onOpenSettings: () -> Unit,
-    onAddTransaction: (TransactionType) -> Unit,
-    onRequestImportMmBackup: () -> Unit
+    onAddTransaction: (TransactionType) -> Unit
 ) {
     val accounts by viewModel.accounts.collectAsState()
     val categories by viewModel.categories.collectAsState()
@@ -551,58 +550,8 @@ fun OverviewScreen(
             }
         }
 
-        if (transactions.isEmpty()) {
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.CloudDownload,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = s(S.ImportOriginalTitle),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Text(
-                                text = s(S.ImportOriginalBody),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            Button(
-                                onClick = onRequestImportMmBackup,
-                                shape = CircleShape
-                            ) {
-                                Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(s(S.ImportMm))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // Empty period state
-        if (breakdowns.isEmpty() && transactions.isNotEmpty()) {
+        if (breakdowns.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier

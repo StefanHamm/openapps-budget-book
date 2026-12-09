@@ -22,7 +22,7 @@ enum class S {
     Privacy, PrivacyMode, PrivacyModeBody, ShakeToToggle, ShakeToToggleBody, WhatIsHidden,
     PrivacyMainBalance, PrivacyAllAmounts, PrivacyMainBalanceBody, PrivacyAllAmountsBody,
     BlockScreenshots, BlockScreenshotsBody,
-    DataStorage, ImportBackup, ImportBackupBody, ExportJson, ExportJsonBody,
+    DataStorage, ExportJson, ExportJsonBody,
     RestoreJson, RestoreJsonBody, ExportCsv, ExportCsvBody, Recalculate, RecalculateBody,
     DeleteAllData, DeleteAllDataBody, DbStatus, AboutLine,
     DeleteAllTitle, DeleteAllBody,
@@ -32,7 +32,7 @@ enum class S {
     UnitYear, UnitMonth, UnitWeek, UnitDay,
     UnitsYear, UnitsMonth, UnitsWeek, UnitsDay,
     ChartGeneral, ChartExpense, ChartIncome,
-    NoExpensesPeriod, NoIncomePeriod, EmptyPeriodHint, ImportMm, NewBooking,
+    NoExpensesPeriod, NoIncomePeriod, EmptyPeriodHint, NewBooking,
     PreviousPeriod, NextPeriod, History, IncludingPots, BudgetPrefix,
     BookingCountOne, BookingCountOther,
     AccountsAndPots, PotInStats, ExcludedBalanceAndStats, ExcludedFromStats,
@@ -97,8 +97,8 @@ enum class S {
     TransferredNamed, DeletedAutoBudget, SavedReminder, DeletedReminder,
     PrivacyOnShake, PrivacyOnPlain, PrivacyOffShake, PrivacyOffPlain,
     BalancesRecalculated, AllDataReset,
-    ImportSuccess, ImportFailed, JsonRestored, RestoreFailed, JsonSaved, ExportFailed,
-    CsvSaved, CsvFailed, ErrorOpenFile, ErrorOpenDestination, ErrorInvalidBackup, ErrorBackupDbMissing,
+    JsonRestored, RestoreFailed, JsonSaved, ExportFailed,
+    CsvSaved, CsvFailed, ErrorOpenFile, ErrorOpenDestination,
     AutoBudgetsRanOne, AutoBudgetsRanOther, PairsConvertedOne, PairsConvertedOther,
     TargetCategory, OpeningBalanceNote, BalanceAdjustmentNote, AutoBudgetComment, PotTransferFallback,
     CsvHeader, CsvOpening,
@@ -108,7 +108,6 @@ enum class S {
     HistoryCount, HistoryTransferCount,
     RecurringCountOne, RecurringCountOther,
     DbStatusLine, MigratedAndDeleted,
-    ImportOriginalTitle, ImportOriginalBody,
     Interval,
     MoveSelectedOne, MoveSelectedOther
 }
@@ -409,12 +408,6 @@ object L10n {
             "Empêche les captures et masque le contenu dans le sélecteur d'apps tant que le mode privé est actif"
         )
         S.DataStorage -> Tr("Daten und Speicherung", "Data and storage", "Données et stockage")
-        S.ImportBackup -> Tr("Backup (.mmbackup) importieren", "Import backup (.mmbackup)", "Importer une sauvegarde (.mmbackup)")
-        S.ImportBackupBody -> Tr(
-            "Original-Sicherheitskopie direkt aus Downloads laden",
-            "Load an original backup straight from Downloads",
-            "Charger une sauvegarde d'origine depuis Téléchargements"
-        )
         S.ExportJson -> Tr("JSON-Sicherheitskopie erstellen", "Create JSON backup", "Créer une sauvegarde JSON")
         S.ExportJsonBody -> Tr(
             "Vollständige Kopie aller Daten als JSON speichern",
@@ -488,7 +481,6 @@ object L10n {
             "Tap + to add a transaction, or switch the period.",
             "Appuie sur + pour ajouter une opération, ou change de période."
         )
-        S.ImportMm -> Tr(".mmbackup importieren", "Import .mmbackup", "Importer un .mmbackup")
         S.NewBooking -> Tr("Neue Buchung", "New transaction", "Nouvelle opération")
         S.PreviousPeriod -> Tr("Vorheriger Zeitraum", "Previous period", "Période précédente")
         S.NextPeriod -> Tr("Nächster Zeitraum", "Next period", "Période suivante")
@@ -874,12 +866,6 @@ object L10n {
         S.PrivacyOffPlain -> Tr("Privatsphäre-Modus deaktiviert", "Privacy mode off", "Mode privé désactivé")
         S.BalancesRecalculated -> Tr("Bilanzen neu berechnet", "Balances recalculated", "Soldes recalculés")
         S.AllDataReset -> Tr("Alle Daten zurückgesetzt", "All data reset", "Toutes les données ont été réinitialisées")
-        S.ImportSuccess -> Tr(
-            "Import erfolgreich: %1\$d Konten, %2\$d Kategorien, %3\$d Buchungen, %4\$d Abos",
-            "Import complete: %1\$d accounts, %2\$d categories, %3\$d transactions, %4\$d subscriptions",
-            "Import réussi : %1\$d comptes, %2\$d catégories, %3\$d opérations, %4\$d abonnements"
-        )
-        S.ImportFailed -> Tr("Import fehlgeschlagen: %s", "Import failed: %s", "Échec de l'import : %s")
         S.JsonRestored -> Tr("JSON wiederhergestellt: %d Buchungen", "JSON restored: %d transactions", "JSON restauré : %d opérations")
         S.RestoreFailed -> Tr("Wiederherstellung fehlgeschlagen: %s", "Restore failed: %s", "Échec de la restauration : %s")
         S.JsonSaved -> Tr("JSON-Sicherheitskopie gespeichert", "JSON backup saved", "Sauvegarde JSON enregistrée")
@@ -888,16 +874,6 @@ object L10n {
         S.CsvFailed -> Tr("CSV-Export fehlgeschlagen: %s", "CSV export failed: %s", "Échec de l'export CSV : %s")
         S.ErrorOpenFile -> Tr("Datei konnte nicht geöffnet werden", "The file could not be opened", "Impossible d'ouvrir le fichier")
         S.ErrorOpenDestination -> Tr("Speicherort konnte nicht geöffnet werden", "The save location could not be opened", "Impossible d'ouvrir l'emplacement")
-        S.ErrorInvalidBackup -> Tr(
-            "Ungültiges .mmbackup-Archiv (kein ZIP-Header gefunden)",
-            "Invalid .mmbackup archive (no ZIP header found)",
-            "Archive .mmbackup invalide (en-tête ZIP introuvable)"
-        )
-        S.ErrorBackupDbMissing -> Tr(
-            "MyFinance.db wurde im Backup nicht gefunden",
-            "MyFinance.db was not found in the backup",
-            "MyFinance.db est introuvable dans la sauvegarde"
-        )
         S.AutoBudgetsRanOne -> Tr("1 automatisches Auto-Budget umgebucht", "1 automatic auto-budget transferred", "1 budget auto automatique viré")
         S.AutoBudgetsRanOther -> Tr("%d automatische Auto-Budgets umgebucht", "%d automatic auto-budgets transferred", "%d budgets auto automatiques virés")
         S.PairsConvertedOne -> Tr(
@@ -942,16 +918,6 @@ object L10n {
         S.Interval -> Tr("Intervall", "Interval", "Intervalle")
         S.MoveSelectedOne -> Tr("%d ausgewählte Buchung verschieben", "Move %d selected transaction", "Déplacer %d opération sélectionnée")
         S.MoveSelectedOther -> Tr("%d ausgewählte Buchungen verschieben", "Move %d selected transactions", "Déplacer %d opérations sélectionnées")
-        S.ImportOriginalTitle -> Tr(
-            "Original-Daten übernehmen",
-            "Bring in your existing data",
-            "Reprendre tes données"
-        )
-        S.ImportOriginalBody -> Tr(
-            "Importiere deine Haushaltsbuch-Datei (.mmbackup) aus Downloads mit allen Konten, Kategorien & Buchungen.",
-            "Import your household-book file (.mmbackup) from Downloads, including accounts, categories, and transactions.",
-            "Importe ton fichier (.mmbackup) depuis Téléchargements, avec les comptes, catégories et opérations."
-        )
         S.MigratedAndDeleted -> Tr(
             "%1\$s nach „%2\$s“ migriert · „%3\$s“ gelöscht",
             "%1\$s moved to “%2\$s” · “%3\$s” deleted",

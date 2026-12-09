@@ -983,44 +983,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // --- Backup & Import ---
-    fun importMmBackupFile(file: java.io.File) {
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    file.inputStream().use { stream -> repo.importMmBackup(stream) }
-                }.also { file.delete() }
-            }
-            result.onSuccess { s ->
-                _selectedAccountUid.value = null
-                _snackbarMessage.tryEmit(
-                    L10n.get(S.ImportSuccess, s.accounts, s.categories, s.transactions, s.recurringPayments)
-                )
-            }.onFailure { err ->
-                _snackbarMessage.tryEmit(L10n.get(S.ImportFailed, err.message ?: ""))
-            }
-        }
-    }
-
-    fun importMmBackupUri(uri: Uri) {
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
-                        repo.importMmBackup(stream)
-                    } ?: error(L10n.get(S.ErrorOpenFile))
-                }
-            }
-            result.onSuccess { s ->
-                _selectedAccountUid.value = null
-                _snackbarMessage.tryEmit(
-                    L10n.get(S.ImportSuccess, s.accounts, s.categories, s.transactions, s.recurringPayments)
-                )
-            }.onFailure { err ->
-                _snackbarMessage.tryEmit(L10n.get(S.ImportFailed, err.message ?: ""))
-            }
-        }
-    }
-
     fun importJsonUri(uri: Uri) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {

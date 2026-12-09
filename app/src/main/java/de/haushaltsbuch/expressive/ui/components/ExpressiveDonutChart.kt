@@ -7,7 +7,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -25,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import de.haushaltsbuch.expressive.data.CategoryBreakdown
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -60,6 +66,12 @@ fun ExpressiveDonutChart(
     )
 
     val selectedBreakdown = breakdowns.firstOrNull { it.category.uid == selectedCategoryUid }
+
+    // Match the Canvas inner dashed circle geometry so center text scales cleanly inside it
+    val strokeWidthDp = chartSize * 0.165f
+    val insetDp = strokeWidthDp / 2f + 6.dp
+    val innerDashRadiusDp = ((chartSize / 2f) - insetDp - strokeWidthDp / 2f - 8.dp).coerceAtLeast(0.dp)
+    val innerContentWidth = (innerDashRadiusDp * 2f - 16.dp).coerceAtLeast(0.dp)
 
     Box(
         modifier = modifier.size(chartSize),
@@ -159,16 +171,22 @@ fun ExpressiveDonutChart(
         }
 
         Column(
+            modifier = Modifier.width(innerContentWidth),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (selectedBreakdown != null) {
+                val selectedStyle = MaterialTheme.typography.headlineSmall
+                val selectedMaxSp = selectedStyle.fontSize
                 Text(
                     text = selectedBreakdown.category.title,
                     style = MaterialTheme.typography.labelLarge,
                     color = Color(selectedBreakdown.category.colorArgb),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp)
                 )
                 PrivacyMoneyText(
                     cents = selectedBreakdown.totalCents,
@@ -176,37 +194,74 @@ fun ExpressiveDonutChart(
                     hideBalances = hideBalances,
                     compactMask = true,
                     scrambleSeed = selectedBreakdown.category.uid.hashCode(),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = selectedStyle.copy(
+                        lineHeight = 1.2.em,
+                        fontFeatureSettings = "tnum"
+                    ),
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     softWrap = false,
-                    color = MaterialTheme.colorScheme.onSurface
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = if (selectedMaxSp.value >= 9f) selectedMaxSp else 9.sp,
+                        stepSize = 0.5.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Text(
                     text = "${(selectedBreakdown.percentage * 100).toInt()} %",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Center
                 )
             } else {
+                val totalStyle = MaterialTheme.typography.headlineMedium
+                val totalMaxSp = totalStyle.fontSize
                 PrivacyMoneyText(
                     cents = totalCents,
                     currencyCode = currencyCode,
                     hideBalances = hideBalances,
                     compactMask = true,
                     scrambleSeed = 777,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = totalStyle.copy(lineHeight = 1.2.em),
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = if (totalMaxSp.value >= 9f) totalMaxSp else 9.sp,
+                        stepSize = 0.5.sp
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 if (breakdowns.isNotEmpty()) {
                     val txCount = breakdowns.sumOf { it.transactionCount }
+                    val countStyle = MaterialTheme.typography.labelMedium
+                    val countMaxSp = countStyle.fontSize
                     Text(
                         text = qty(txCount, S.BookingCountOne, S.BookingCountOther),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = countStyle.copy(lineHeight = 1.25.em),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 9.sp,
+                            maxFontSize = if (countMaxSp.value >= 9f) countMaxSp else 9.sp,
+                            stepSize = 0.5.sp
+                        ),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp)
                     )
                 }
             }

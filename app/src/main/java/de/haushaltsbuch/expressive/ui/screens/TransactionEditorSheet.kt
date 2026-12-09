@@ -193,7 +193,7 @@ fun TransactionEditorSheet(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 6.dp),
+                    .padding(top = 12.dp, bottom = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
@@ -480,12 +480,13 @@ private fun AmountStepContent(
                             size = 24.dp,
                             iconSize = 14.dp
                         )
+                        val reasonText = matchReason?.localizedLabel()
                         Text(
                             text = buildString {
                                 append(s(S.SuggestionPrefix, bestMatchedCategory.title))
-                                if (!matchReason.isNullOrBlank()) {
+                                if (!reasonText.isNullOrBlank()) {
                                     append(" · ")
-                                    append(matchReason)
+                                    append(reasonText)
                                 }
                             },
                             style = MaterialTheme.typography.labelMedium,

@@ -5,7 +5,6 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import de.haushaltsbuch.expressive.i18n.DefaultCopy
-import java.time.LocalDate
 
 class HaushaltsbuchDbHelper(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
@@ -197,17 +196,6 @@ class HaushaltsbuchDbHelper(context: Context) :
             }
             db.insertWithOnConflict("categories", null, cv, SQLiteDatabase.CONFLICT_IGNORE)
         }
-
-        val defaultReminder = ContentValues().apply {
-            put("uid", "everyDayExpenses")
-            put("title", DefaultCopy.reminderTitle())
-            put("message", DefaultCopy.reminderMessage())
-            put("period", RecurringPeriod.DAY.dbValue)
-            put("startDate", LocalDate.now().toString())
-            put("time", "20:00")
-            put("enabled", 1)
-        }
-        db.insertWithOnConflict("reminders", null, defaultReminder, SQLiteDatabase.CONFLICT_IGNORE)
     }
 
     companion object {

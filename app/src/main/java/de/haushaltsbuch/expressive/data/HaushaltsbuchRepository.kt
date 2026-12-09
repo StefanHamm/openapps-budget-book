@@ -974,17 +974,12 @@ class HaushaltsbuchRepository(private val context: Context) {
     }
 
     // --- Import & Export ---
-    fun importMmBackup(inputStream: InputStream): ImportSummary {
-        val bundle = MmBackupImporter.parseMmBackup(context, inputStream)
-        return applyImportedBundle(bundle)
-    }
-
     fun importJsonBackup(inputStream: InputStream): ImportSummary {
-        val bundle = MmBackupImporter.parseJsonBackup(inputStream)
+        val bundle = BackupSerializer.parseJsonBackup(inputStream)
         return applyImportedBundle(bundle)
     }
 
-    private fun applyImportedBundle(bundle: MmBackupImporter.ImportedBundle): ImportSummary {
+    private fun applyImportedBundle(bundle: BackupSerializer.ImportedBundle): ImportSummary {
         val db = dbHelper.writableDatabase
         db.beginTransaction()
         try {
@@ -1112,7 +1107,7 @@ class HaushaltsbuchRepository(private val context: Context) {
     }
 
     fun exportJsonBackup(outputStream: OutputStream) {
-        MmBackupImporter.exportJson(
+        BackupSerializer.exportJson(
             outputStream = outputStream,
             accounts = _accounts.value,
             categories = _categories.value,
@@ -1126,7 +1121,7 @@ class HaushaltsbuchRepository(private val context: Context) {
     }
 
     fun exportCsv(outputStream: OutputStream) {
-        MmBackupImporter.exportCsv(
+        BackupSerializer.exportCsv(
             outputStream = outputStream,
             accounts = _accounts.value,
             categories = _categories.value,
